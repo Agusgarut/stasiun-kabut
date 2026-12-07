@@ -20,12 +20,13 @@ body {
   position: absolute; top: 0; left: 0; right: 0;
   display: flex; justify-content: space-between; align-items: center;
   padding: 10px 14px;
-  background: rgba(16,23,40,.92);
+  background: rgba(20,30,42,.92);
   border-bottom: 1px solid #4a3d22;
+  box-shadow: 0 4px 16px rgba(0,0,0,.45);
   pointer-events: none;
 }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
-#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #F5C542;
+#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #F7C36F;
   text-shadow: 0 2px 6px #000; }
 #title span { font-size: 13px; letter-spacing: 1px; color: #8fa3c8; font-weight: normal; }
 #goal { font-size: 12px; letter-spacing: 0.5px; color: #d8b96a; font-style: italic; text-shadow: 0 1px 4px #000; }
@@ -36,10 +37,10 @@ button {
   background: #131c2e; color: #f0e6cc;
   border: 1px solid #6b5a2e; border-radius: 4px; padding: 7px 12px;
 }
-button:hover { background: #1a2540; border-color: #F5C542; }
+button:hover { background: #1a2540; border-color: #F7C36F; }
 /* Hint keyboard kecil di tombol (J / H / M) — disembunyikan di portrait */
 .kbd { font-size: 11px; color: #c9a86a; border: 1px solid #6b5a2e; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
-button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
+button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 
 #scene-label {
   position: absolute; top: 66px; left: 14px;
@@ -51,22 +52,23 @@ button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
 #stage.dialog-open #scene-label { display: none; }
 #hotspot-tip {
   position: absolute; display: none; pointer-events: none;
-  background: rgba(16,23,40,.95); border: 1px solid #F5C542; border-radius: 20px;
+  background: rgba(20,30,42,.95); border: 1px solid #F7C36F; border-radius: 20px;
   color: #f5ead2; font-size: 14px; padding: 4px 12px; z-index: 5;
+  box-shadow: 0 4px 14px rgba(0,0,0,.5);
   transform: translate(-50%, -130%); white-space: nowrap;
 }
 
 #dialog {
   position: absolute; left: 4%; right: 4%; bottom: 118px;
-  background: rgba(15,23,41,.96); border: 1px solid #8a6d2f; border-radius: 8px;
-  padding: 12px 16px 10px; box-shadow: 0 6px 30px rgba(0,0,0,.7); cursor: pointer; z-index: 6;
+  background: rgba(20,30,42,.96); border: 1px solid #C9A86A; border-radius: 8px;
+  padding: 12px 16px 10px; box-shadow: 0 8px 32px rgba(0,0,0,.75); cursor: pointer; z-index: 6;
 }
 /* Kotak dialog gaya referensi: potret bundar di kiri, tag scene di kanan atas,
    petunjuk "Klik atau tekan Spasi" di kanan bawah */
 #dialog-body { display: flex; gap: 12px; align-items: flex-start; }
 #dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px; }
 #dialog-main { flex: 1; min-width: 0; }
-#dialog-speaker { color: #F5C542; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; }
+#dialog-speaker { color: #F7C36F; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; }
 #dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: #f5ead2; }
 #dialog-next { text-align: right; font-size: 12px; color: #8fa3c8; font-style: italic; }
 #dialog-tag {
@@ -91,12 +93,13 @@ button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
 #inventory {
   position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
   display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-  background: rgba(16,23,40,.94);
+  background: rgba(20,30,42,.94);
   border-top: 1px solid #6b5a2e;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.45);
   z-index: 4;
 }
 #inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
-#inv-label { font-size: 15px; color: #F5C542; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+#inv-label { font-size: 15px; color: #F7C36F; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
 #inv-hint { font-size: 11px; color: #8fa3c8; line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
@@ -107,7 +110,7 @@ button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
   align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px;
 }
 .inv-slot:hover { border-color: #F5C542; }
-.inv-slot.selected { border-color: #F5C542; box-shadow: 0 0 10px rgba(245,197,66,.35); background: #1a2540; }
+.inv-slot.selected { border-color: #F7C36F; box-shadow: 0 0 10px rgba(247,195,111,.35); background: #1a2540; }
 .inv-slot.empty { background: #0e1526; border-color: #232c44; cursor: default; }
 .inv-slot.empty:hover { border-color: #232c44; }
 .inv-slot canvas { width: 40px; height: 40px; }

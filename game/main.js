@@ -28,17 +28,18 @@ function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Ma
 function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
 
 /* ---------------- Flat vector — palet senja pelabuhan (ref: The Lantern Wharf) ----
-   Gaya: flat vector art senja pelabuhan. Langit bergradasi navy gelap ke pita
-   oranye/merah-muda hangat di horizon (SATU-SATUNYA gradien — langit & kaca
-   jendela saja, sesuai referensi), dinding bata cokelat hangat, cahaya kuning
-   keemasan, lantai peron batu bulat biru-abu. Siluet minimalis dengan kontur
-   luar tipis namun tegas. */
+   Warna disampling dari gambar referensi (terverifikasi, file
+   LANTERN-WHARF-REFERENCE.md): langit navy #101E27 → #19344F, pita senja
+   oranye-peach #B88A68/#BB8F6A, amber kunci #F7C36F (titik paling terang),
+   lantai batu abu-biru #53524D/#2C3437, panel UI navy #141E2A. Ambient dingin,
+   hangat hanya di sumber cahaya. Dinding campuran bata cokelat + batu biru-abu.
+   Gradien hanya untuk langit & kaca jendela. */
 const PAL = {
-  sky: '#101728', horizon: '#1c2947', fogFlat: '#2a3a5c',
-  brick0: '#54402e', brick1: '#4a3826', brick2: '#5d4732', mortar: '#2c2016',
+  sky: '#101E27', horizon: '#19344F', fogFlat: '#223E56',
+  brick0: '#4B3831', brick1: '#424D4F', brick2: '#555553', mortar: '#241a14',
   wood: '#2b1d12', woodLine: '#14100a',
-  panel: '#131c2e', panelLine: '#2a3550',
-  gold: '#F5C542', ink: '#0b1220', cream: '#f2e8d5',
+  panel: '#141E2A', panelLine: '#2a3550',
+  gold: '#F7C36F', ink: '#0b1220', cream: '#f2e8d5',
 };
 
 /* ---------------- Bahasa / i18n ---------------- */
@@ -838,18 +839,57 @@ function drawRain(dt) {
   });
 }
 function lanternGlow(x, y, r, strength) {
-  // cahaya kuning keemasan hangat #F5C542
+  // cahaya amber hangat #F7C36F (warna kunci referensi — titik paling terang)
   const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-  g.addColorStop(0, 'rgba(245,197,66,' + (0.55 * strength) + ')');
-  g.addColorStop(0.5, 'rgba(245,197,66,' + (0.22 * strength) + ')');
-  g.addColorStop(1, 'rgba(245,197,66,0)');
+  g.addColorStop(0, 'rgba(247,195,111,' + (0.55 * strength) + ')');
+  g.addColorStop(0.5, 'rgba(247,195,111,' + (0.22 * strength) + ')');
+  g.addColorStop(1, 'rgba(247,195,111,0)');
   ctx.fillStyle = g; ell(x, y, r, r); ctx.fill();
+}
+function contactShadow(x, y, w, alpha) {
+  // bayangan kontak lembut di bawah karakter/objek (referensi): elips
+  // horizontal hitam transparan, blur besar, tepi melebur ke lantai.
+  // Digambar SEBELUM objek, tepat di bawah tapak/kakinya.
+  const h = Math.max(12, w * 0.14);
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(1, h / w);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, w / 2);
+  g.addColorStop(0, 'rgba(0,0,0,' + alpha + ')');
+  g.addColorStop(0.65, 'rgba(0,0,0,' + (alpha * 0.5) + ')');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, w / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function lightPool(x, y, w, alpha) {
+  // kolam cahaya hangat di lantai (referensi): elips radial amber yang
+  // men-tint lantai di depan sumber cahaya, tepi melebur (bukan bentuk kuning solid).
+  const h = Math.max(14, w * 0.28);
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(1, h / w);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, w / 2);
+  g.addColorStop(0, 'rgba(247,195,111,' + alpha + ')');
+  g.addColorStop(0.6, 'rgba(247,195,111,' + (alpha * 0.45) + ')');
+  g.addColorStop(1, 'rgba(247,195,111,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, w / 2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function wallBaseShadow(y, a) {
+  // oklusi ambient lembut di pertemuan dinding-lantai (referensi): strip
+  // gradien gelap yang memisahkan dinding dari lantai.
+  const al = (a === undefined) ? 0.28 : a;
+  const g = ctx.createLinearGradient(0, y - 26, 0, y + 26);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.5, 'rgba(0,0,0,' + al + ')');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, y - 26, W, 52);
 }
 
 /* ---------------- Pelukis umum ---------------- */
 function paintWall(base1, base2) {
-  // flat vector: dinding bata gelap kecokelatan, pola bata deterministik.
-  // (argumen warna lama diabaikan — semua dinding bata seragam)
+  // flat vector: dinding campuran bata cokelat hangat + batu biru-abu (referensi),
+  // pola bata deterministik. (argumen warna lama diabaikan)
   ctx.fillStyle = PAL.mortar; ctx.fillRect(0, 0, W, H);
   const bh = 34, bw = 86;
   for (let row = 0; row * bh < H; row++) {
@@ -867,11 +907,27 @@ function paintFloor(y, c1, c2) {
   ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 2;
   for (let i = 0; i < 9; i++) { const yy = y + 8 + i * 22; line(0, yy, W, yy); ctx.stroke(); }
 }
+function paintStoneFloor(y) {
+  // lantai batu abu-biru interior (referensi): ubin batu deterministik,
+  // terang #53524D, gelap #2C3437, hangat di sela (#45443F) — menggantikan
+  // strip lantai datar di ruang tunggu & kantor.
+  ctx.fillStyle = '#2C3437'; ctx.fillRect(0, y, W, H - y);
+  const sh = 28, sw = 76;
+  const cols = ['#53524D', '#3A3F45', '#45443F', '#333A42'];
+  for (let row = 0; (y + row * sh) < H; row++) {
+    const off = (row % 2) * sw / 2;
+    for (let x = -sw + off, c = 0; x < W; x += sw, c++) {
+      ctx.fillStyle = cols[(row * 3 + c) % 4];
+      rr(x + 3, y + row * sh + 3, sw - 6, sh - 6, 7); ctx.fill();
+    }
+  }
+}
 function paintCobble(y) {
-  // flat vector: lantai peron batu bulat biru-abu (referensi), pola deterministik
-  ctx.fillStyle = '#232838'; ctx.fillRect(0, y, W, H - y);
+  // flat vector: lantai peron batu bulat abu-biru (referensi, terverifikasi
+  // #53524D terang / #2C3437 gelap), pola deterministik
+  ctx.fillStyle = '#2C3437'; ctx.fillRect(0, y, W, H - y);
   const sh = 30, sw = 68;
-  const cols = ['#3a4358', '#333a4d', '#414a61', '#2f3648'];
+  const cols = ['#53524D', '#3A3F45', '#45443F', '#333A42'];
   for (let row = 0; (y + row * sh) < H; row++) {
     const off = (row % 2) * sw / 2;
     for (let x = -sw + off, c = 0; x < W; x += sw, c++) {
@@ -973,7 +1029,7 @@ function drawWindowFog(x, y, w, h) {
   // seperti referensi), kabut datar, lampu pelabuhan emas
   ctx.fillStyle = PAL.panel; rr(x, y, w, h, 6); ctx.fill();
   const sg = ctx.createLinearGradient(0, y + 6, 0, y + h - 6);
-  sg.addColorStop(0, '#0d1526'); sg.addColorStop(0.6, '#27385e'); sg.addColorStop(1, '#c96f3f');
+  sg.addColorStop(0, '#101E27'); sg.addColorStop(0.6, '#19344F'); sg.addColorStop(1, '#B88A68');
   ctx.fillStyle = sg; rr(x + 6, y + 6, w - 12, h - 12, 4); ctx.fill();
   // bulan kecil + siluet kapal di kejauhan
   ctx.fillStyle = '#f2e8d5'; ell(x + w - 30, y + 26, 7, 7); ctx.fill();
@@ -993,7 +1049,7 @@ function drawWindowFog(x, y, w, h) {
   ctx.fillRect(x + w - 26, y + h - 28, 5, 5);
   // cahaya emas hangat di ambang jendela
   const wg = ctx.createRadialGradient(x + w / 2, y + h - 10, 2, x + w / 2, y + h - 10, 90);
-  wg.addColorStop(0, 'rgba(245,197,66,0.28)'); wg.addColorStop(1, 'rgba(245,197,66,0)');
+  wg.addColorStop(0, 'rgba(247,195,111,0.28)'); wg.addColorStop(1, 'rgba(247,195,111,0)');
   ctx.fillStyle = wg; ell(x + w / 2, y + h - 10, 90, 40); ctx.fill();
   // kusen: kontur tipis tegas warna gelap (emas hanya untuk cahaya, bukan garis)
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; rr(x, y, w, h, 6); ctx.stroke();
@@ -1004,9 +1060,22 @@ function drawWindowFog(x, y, w, h) {
 
 /* ---------------- Scene: Ruang Tunggu ---------------- */
 function drawWaiting(dt) {
-  // flat vector: dinding bata + lantai kayu gelap
+  // flat vector: dinding bata + batu biru-abu + lantai batu (referensi)
   paintWall('#101728', '#101728');
-  paintFloor(560, '#241a12', '#241a12');
+  paintStoneFloor(560);
+  wallBaseShadow(560);
+  // bayangan kontak + light pool (referensi) — di atas lantai, di bawah objek:
+  // bangku, koper, Ratna, loket, pintu navigasi, lentera meja.
+  contactShadow(430, 518, 280, 0.5);   // bangku
+  contactShadow(545, 510, 150, 0.5);   // koper
+  contactShadow(945, 492, 95, 0.5);    // Ratna
+  contactShadow(175, 412, 190, 0.35);  // loket
+  contactShadow(1205, 422, 130, 0.35); // pintu PERON
+  contactShadow(65, 422, 130, 0.35);   // pintu KANTOR
+  contactShadow(190, 512, 60, 0.4);    // meja kecil lentera
+  lightPool(997, 505, 150, 0.28);       // kolam cahaya lentera Ratna
+  lightPool(190, 512, 110, 0.25);       // kolam cahaya lentera meja
+  lightPool(780, 575, 200, 0.18);       // tumpahan cahaya jendela di lantai
   // jendela berkabut
   drawWindowFog(700, 110, 160, 200);
   // jam dinding 23:45 (digeser 8px ke bawah — topbar kini dua baris: judul + goal)
@@ -1020,7 +1089,7 @@ function drawWaiting(dt) {
   ctx.fillStyle = '#31405f'; rr(104, 204, 142, 90, 4); ctx.fill();
   ctx.fillStyle = 'rgba(200,210,240,0.25)'; rr(104, 204, 142, 90, 4); ctx.fill();
   // jeruji kuningan vertikal di kaca loket — gema gerbang kuningan referensi
-  ctx.fillStyle = 'rgba(245,197,66,0.9)';
+  ctx.fillStyle = 'rgba(247,195,111,0.9)';
   for (let bx = 122; bx <= 232; bx += 22) ctx.fillRect(bx, 204, 4, 90);
   // loket: kontur gelap tipis — garis emas di sini terbaca sebagai kotak hotspot, dilarang
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; rr(90, 190, 170, 220, 8); ctx.stroke();
@@ -1050,8 +1119,8 @@ function drawWaiting(dt) {
       ctx.save(); ctx.globalAlpha = a;
       ctx.fillStyle = '#54371f'; rr(480, 470 - (1 - a) * 48, 130, 40, 6); ctx.fill();
       const sg = ctx.createRadialGradient(545, 470, 4, 545, 470, 80);
-      sg.addColorStop(0, 'rgba(245,197,66,' + (0.55 * a) + ')');
-      sg.addColorStop(1, 'rgba(245,197,66,0)');
+      sg.addColorStop(0, 'rgba(247,195,111,' + (0.55 * a) + ')');
+      sg.addColorStop(1, 'rgba(247,195,111,0)');
       ctx.fillStyle = sg; ell(545, 470, 80, 80); ctx.fill();
       ctx.restore();
     }
@@ -1100,18 +1169,20 @@ function drawTrain(t) {
   const alpha = 0.25 + 0.75 * t;
   // sorot lampu depan menembus kabut (emas #F5C542)
   const hg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 150 * s + 40);
-  hg.addColorStop(0, 'rgba(245,197,66,' + (0.95 * pulse * alpha) + ')');
-  hg.addColorStop(0.4, 'rgba(245,197,66,' + (0.4 * pulse * alpha) + ')');
-  hg.addColorStop(1, 'rgba(245,197,66,0)');
+  hg.addColorStop(0, 'rgba(247,195,111,' + (0.95 * pulse * alpha) + ')');
+  hg.addColorStop(0.4, 'rgba(247,195,111,' + (0.4 * pulse * alpha) + ')');
+  hg.addColorStop(1, 'rgba(247,195,111,0)');
   ctx.fillStyle = hg; ell(cx, cy, 150 * s + 40, 150 * s + 40); ctx.fill();
   // dua berkas cahaya kuning ke arah rel
   ctx.save(); ctx.globalAlpha = 0.30 * alpha;
-  ctx.fillStyle = 'rgba(245,197,66,0.55)';
+  ctx.fillStyle = 'rgba(247,195,111,0.55)';
   ctx.beginPath();
   ctx.moveTo(cx - 42 * s, cy + 8 * s); ctx.lineTo(cx - 120 * s, cy + 150 * s); ctx.lineTo(cx + 20 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
   ctx.beginPath();
   ctx.moveTo(cx + 42 * s, cy + 8 * s); ctx.lineTo(cx - 20 * s, cy + 150 * s); ctx.lineTo(cx + 120 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
   ctx.restore();
+  // bayangan kontak lembut di bawah lokomotif (referensi)
+  contactShadow(cx, cy + h / 2 + 8 * s, w * 1.15, 0.4 * alpha);
   // badan lokomotif (siluet datar) + kontur emas + jendela emas + dua lampu depan
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.fillStyle = '#141a2e'; rr(cx - w / 2, cy - h / 2, w, h, 12 * s); ctx.fill();
@@ -1130,11 +1201,11 @@ function drawPlatform(dt) {
   // bergradasi ke pita oranye/merah-muda hangat di horizon; bulan kecil,
   // burung, siluet kapal + tiang layar, lampu pelabuhan di kejauhan.
   const skyG = ctx.createLinearGradient(0, 0, 0, 420);
-  skyG.addColorStop(0, '#0a1122');
-  skyG.addColorStop(0.45, '#16233f');
-  skyG.addColorStop(0.68, '#54323c');
-  skyG.addColorStop(0.85, '#b25a38');
-  skyG.addColorStop(1, '#e08a5a');
+  skyG.addColorStop(0, '#101E27');
+  skyG.addColorStop(0.42, '#19344F');
+  skyG.addColorStop(0.66, '#4B3831');
+  skyG.addColorStop(0.85, '#B88A68');
+  skyG.addColorStop(1, '#B7936F');
   ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, 420);
   // bulan kecil
   ctx.fillStyle = 'rgba(242,232,213,0.25)'; ell(1120, 72, 26, 26); ctx.fill();
@@ -1147,10 +1218,10 @@ function drawPlatform(dt) {
     ctx.quadraticCurveTo(b[0] + 3, b[1] - 7, b[0] + 9, b[1]); ctx.stroke();
   });
   // siluet kapal + tiang layar di horizon
-  ctx.fillStyle = '#0d1526';
+  ctx.fillStyle = '#0D2233';
   ctx.fillRect(120, 392, 150, 14);
   ctx.fillRect(1050, 396, 120, 12);
-  ctx.strokeStyle = '#0d1526'; ctx.lineWidth = 3;
+  ctx.strokeStyle = '#0D2233'; ctx.lineWidth = 3;
   line(170, 392, 170, 330); ctx.stroke();
   line(1090, 396, 1090, 344); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(173, 332); ctx.lineTo(205, 390); ctx.lineTo(173, 390); ctx.closePath(); ctx.fill();
@@ -1163,6 +1234,15 @@ function drawPlatform(dt) {
   }
   // lantai peron batu bulat biru-abu (referensi)
   paintCobble(420);
+  wallBaseShadow(420, 0.2);
+  // bayangan kontak + light pool (referensi) — di atas lantai, di bawah objek:
+  // papan jadwal, tiang sinyal, kotak tuas, gerobak, bangku peron.
+  contactShadow(250, 332, 160, 0.3);   // papan jadwal
+  contactShadow(640, 392, 60, 0.4);    // tiang sinyal
+  contactShadow(625, 492, 270, 0.5);   // kotak tuas
+  contactShadow(975, 516, 210, 0.5);   // gerobak bagasi
+  contactShadow(985, 388, 190, 0.35);  // bangku peron
+  lightPool(625, 495, 190, 0.22);       // kolam cahaya hangat di sekitar tuas
   // rel menghilang ke kabut
   ctx.strokeStyle = '#9aa3b5'; ctx.lineWidth = 6;
   line(430, 720, 600, 430); ctx.stroke();
@@ -1247,9 +1327,19 @@ function drawPlatform(dt) {
 
 /* ---------------- Scene: Ruang Kepala Stasiun ---------------- */
 function drawOffice(dt) {
-  // flat vector: dinding bata + lantai kayu gelap
+  // flat vector: dinding bata + batu biru-abu + lantai batu (referensi)
   paintWall('#101728', '#101728');
-  paintFloor(540, '#241a12', '#241a12');
+  paintStoneFloor(540);
+  wallBaseShadow(540);
+  // bayangan kontak + light pool (referensi) — di atas lantai, di bawah objek:
+  // peta, lemari arsip, gantungan mantel, meja kerja, telegraf.
+  contactShadow(990, 292, 240, 0.3);   // peta dinding
+  contactShadow(220, 462, 160, 0.5);   // lemari arsip
+  contactShadow(1175, 422, 90, 0.4);   // gantungan mantel
+  contactShadow(590, 528, 440, 0.45);  // meja kerja
+  contactShadow(590, 422, 230, 0.35);  // mesin telegraf di atas meja
+  lightPool(760, 400, 110, 0.25);       // kolam cahaya lentera meja
+  lightPool(640, 545, 220, 0.22);       // kolam cahaya lampu gantung di lantai
   // peta dinding
   ctx.fillStyle = '#1d2733'; rr(880, 110, 220, 180, 6); ctx.fill();
   ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(880, 110, 220, 180, 6); ctx.stroke();
@@ -1372,15 +1462,15 @@ function drawHotspotMarks() {
       const R = Math.max(h.w, h.h) * 0.75 + 18;
       const a = Math.max(isHover ? 0.5 : 0, glowAll ? 0.3 : 0, tapA);
       const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
-      g.addColorStop(0, 'rgba(245,197,66,' + a + ')');
-      g.addColorStop(1, 'rgba(245,197,66,0)');
+      g.addColorStop(0, 'rgba(247,195,111,' + a + ')');
+      g.addColorStop(1, 'rgba(247,195,111,0)');
       ctx.fillStyle = g; ell(cx, cy, R, R); ctx.fill();
     } else {
       // titik denyut halus — hotspot terlihat bisa dipakai
       const pulse = 0.55 + Math.sin(state.time * 2 + cx) * 0.3;
       ctx.save(); ctx.globalAlpha = pulse;
       const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 12);
-      g.addColorStop(0, 'rgba(245,197,66,0.95)'); g.addColorStop(1, 'rgba(245,197,66,0)');
+      g.addColorStop(0, 'rgba(247,195,111,0.95)'); g.addColorStop(1, 'rgba(247,195,111,0)');
       ctx.fillStyle = g; ell(cx, cy, 12, 12); ctx.fill();
       ctx.restore();
     }
