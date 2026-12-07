@@ -11,7 +11,6 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const repoDir = dirname(fileURLToPath(import.meta.url));
 
 mkdirSync(outDir, { recursive: true });
-chmodSync(outDir, 0o755);
 cpSync(join(repoDir, 'game'), join(outDir, 'game'), { recursive: true });
 cpSync(join(repoDir, 'screenshots'), join(outDir, 'screenshots'), { recursive: true });
 
