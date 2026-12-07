@@ -107,18 +107,18 @@ const T = {
     scene_waiting: 'Ruang Tunggu — Stasiun Halimun', scene_platform: 'Peron — Rel ke Kabut', scene_office: 'Ruang Kepala Stasiun',
     narrator: 'Narasi', ratna: 'Ratna — Penumpang', stationmaster: 'Catatan Kepala Stasiun', telegraph: 'Mesin Telegraf',
     toPlatform: 'Ke Peron →', toOffice: 'Ruang Kepala Stasiun', toWaiting: '← Ruang Tunggu',
-    journalTitle: '📖 Catatan Perjalanan', journalEmpty: 'Belum ada catatan. Jelajahi stasiun dan periksa benda-benda di sekelilingmu.',
+    journalTitle: 'Catatan Perjalanan', journalEmpty: 'Belum ada catatan. Jelajahi stasiun dan periksa benda-benda di sekelilingmu.',
     item_lantern: 'Lentera', item_ticket: 'Tiket Sobek', item_key: 'Kunci Sinyal', item_letter: 'Surat', item_padlock: 'Gembok',
     desc_lantern: 'Lentera amber peninggalan ayah. Apinya hangat, tak pernah padam di kabut.',
     desc_ticket: 'Sepotong tiket lusuh: “Peron 4, Kursi 7, Gerbong 2”.',
     desc_key: 'Kunci kuningan berukir “SINYAL”. Pasti membuka kotak tuas di peron.',
     desc_letter: 'Surat dari Kepala Stasiun untuk penjaga sinyal: “Bila kabut menelan rel, ingat urutan telegraf.”',
     desc_padlock: 'Gembok kombinasi tiga roda kuningan. Sudah terbuka.',
-    hintTitle: '💡 Petunjuk',
-    finaleTitle: '🚂 KERETA TERAKHIR TIBA',
+    hintTitle: 'Petunjuk',
+    finaleTitle: 'KERETA TERAKHIR TIBA',
     finaleText: 'Lampu sinyal hijau menembus kabut. Dari kejauhan, dua cahaya kuning muncul — kereta terakhir Halimun akhirnya datang.',
     finaleBtn: 'Naik Kereta →',
-    victoryTitle: '✦ SELAMAT ✦',
+    victoryTitle: 'SELAMAT',
     victoryText: 'Kau naik kereta terakhir Stasiun Halimun, tepat sebelum tengah malam. Di balik kabut, Priangan menunggu dengan lampu-lampu kecilnya.',
     victorySub: 'Terima kasih sudah bermain — Stasiun Kabut: Kereta Terakhir',
     again: 'Main Lagi',
@@ -161,18 +161,18 @@ const T = {
     scene_waiting: 'Waiting Room — Halimun Station', scene_platform: 'Platform — Rails into the Fog', scene_office: 'Station Master’s Office',
     narrator: 'Narration', ratna: 'Ratna — Passenger', stationmaster: 'Station Master’s Note', telegraph: 'Telegraph Machine',
     toPlatform: 'To the Platform →', toOffice: 'Station Master’s Office', toWaiting: '← Waiting Room',
-    journalTitle: '📖 Travel Journal', journalEmpty: 'No notes yet. Explore the station and examine the things around you.',
+    journalTitle: 'Travel Journal', journalEmpty: 'No notes yet. Explore the station and examine the things around you.',
     item_lantern: 'Lantern', item_ticket: 'Torn Ticket', item_key: 'Signal Key', item_letter: 'Letter', item_padlock: 'Padlock',
     desc_lantern: 'An amber lantern from my father. Its flame is warm and never dies in the fog.',
     desc_ticket: 'A worn ticket stub: “Platform 4, Seat 7, Carriage 2”.',
     desc_key: 'A brass key engraved “SIGNAL”. Surely it opens the lever box on the platform.',
     desc_letter: 'A letter from the Station Master to the signal keeper: “When fog swallows the rails, remember the telegraph order.”',
     desc_padlock: 'A three-wheel brass combination padlock. Already open.',
-    hintTitle: '💡 Hint',
-    finaleTitle: '🚂 THE LAST TRAIN ARRIVES',
+    hintTitle: 'Hint',
+    finaleTitle: 'THE LAST TRAIN ARRIVES',
     finaleText: 'The green signal light pierces the fog. In the distance, two yellow lights appear — the last train of Halimun is finally here.',
     finaleBtn: 'Board the Train →',
-    victoryTitle: '✦ YOU MADE IT ✦',
+    victoryTitle: 'YOU MADE IT',
     victoryText: 'You board the last train from Halimun Station, just before midnight. Beyond the fog, Priangan waits with its little lights.',
     victorySub: 'Thank you for playing — Mist Station: The Last Train',
     again: 'Play Again',
@@ -1014,7 +1014,7 @@ function arriveTrain() {
   state.trainT = 1;
   logStep('train');
   renderHUD();
-  $('finale-text').textContent = t('finaleText');
+  $('finale-text').innerHTML = t('finaleText').replace('sinyal hijau', '<b class="key-red">sinyal hijau</b>').replace('green signal light', '<b class="key-red">green signal light</b>');
   $('finale-title').textContent = t('finaleTitle');
   $('finale-btn').textContent = t('finaleBtn');
   // kereta + uap jadi tontonan dulu ~0,9 detik sebelum banner muncul —
@@ -2260,7 +2260,7 @@ function applyShot(shot) {
     state.trainT = 1;
     state.levers = [3, 1, 2];
     renderInventory();
-    $('finale-text').textContent = t('finaleText');
+    $('finale-text').innerHTML = t('finaleText').replace('sinyal hijau', '<b class="key-red">sinyal hijau</b>').replace('green signal light', '<b class="key-red">green signal light</b>');
     $('finale-title').textContent = t('finaleTitle');
     $('finale-btn').textContent = t('finaleBtn');
     $('finale').classList.remove('hidden');
