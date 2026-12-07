@@ -1,8 +1,10 @@
-/* Stasiun Kabut: Kereta Terakhir — flat vector art malam pelabuhan, tanpa font eksternal */
+/* Stasiun Kabut: Kereta Terakhir — gaya Seventh Tide: panel perkamen krem,
+   tinta navy, aksen merah bata, serif kapital letterspacing lebar. Tanpa font
+   eksternal — hanya stack serif sistem, nol request network. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: #101728; }
 body {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
   color: #f5ead2;
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
@@ -16,13 +18,37 @@ body {
 }
 #game { width: 100%; height: 100%; display: block; cursor: default; /* pointer HANYA saat di atas hotspot — diatur JS (mousemove), bukan CSS */ }
 
+/* Tekstur kertas halus: gradasi radial + garis serat tipis, tanpa gambar. */
+:root {
+  --paper: #f3e9cf;
+  --paper-light: #fbf4de;
+  --paper-deep: #e9dcba;
+  --paper-dim: #e3d6b8;
+  --ink: #22304f;
+  --ink-soft: #3a4a6e;
+  --ink-mute: #55648a;
+  --red: #b3402e;
+  --red-dark: #9a2f1e;
+}
+.paper-tex {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
+}
+
+/* Topbar: strip perkamen seperti banner atas Seventh Tide — judul serif
+   kapital navy, jam merah besar, garis bawah navy + garis merah tipis. */
 #topbar {
   position: absolute; top: 0; left: 0; right: 0;
   display: flex; flex-direction: column; align-items: stretch; gap: 6px;
   padding: 8px 14px;
-  background: rgba(20,30,42,.92);
-  border-bottom: 1px solid #4a3d22;
-  box-shadow: 0 4px 16px rgba(0,0,0,.45);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
+  border-bottom: 2px solid var(--ink);
+  box-shadow: 0 2px 0 var(--red), 0 6px 18px rgba(0,0,0,.5);
   pointer-events: none;
 }
 #toprow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -30,78 +56,94 @@ body {
    Satu baris di bawah judul — satu screenshot langsung terbaca padat. */
 #hud { display: flex; gap: 8px; align-items: center; pointer-events: none; }
 .hud-chip {
-  background: rgba(10,16,28,.85); border: 1px solid #c9a227; border-radius: 999px;
-  color: #f2e8d5; font-size: 12px; letter-spacing: 0.5px; padding: 3px 10px;
-  white-space: nowrap; text-shadow: 0 1px 3px #000;
+  background: var(--paper-deep); border: 1.5px solid var(--ink); border-radius: 3px;
+  color: var(--ink); font-size: 12px; letter-spacing: 0.5px; padding: 3px 10px;
+  white-space: nowrap;
 }
-#hud-clock { color: #F7C36F; font-weight: bold; }
-#hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #d8b96a; font-style: italic; }
+#hud-clock { color: var(--red); font-weight: bold; font-size: 13px; }
+#hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-style: italic; }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
-#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #F7C36F;
-  text-shadow: 0 2px 6px #000; }
-#title span { font-size: 13px; letter-spacing: 1px; color: #8fa3c8; font-weight: normal; }
-#goal { font-size: 12px; letter-spacing: 0.5px; color: #d8b96a; font-style: italic; text-shadow: 0 1px 4px #000; }
-#topbtns { display: flex; gap: 8px; pointer-events: auto; }
-/* Tombol menu utama: panel gelap klasik — border emas tipis gaya referensi */
-button {
-  font-family: Georgia, serif; font-size: 14px; cursor: pointer;
-  background: #131c2e; color: #f0e6cc;
-  border: 1px solid #6b5a2e; border-radius: 4px; padding: 7px 12px;
+#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: var(--ink); }
+/* Cap stempel merah ala "THE ALMANAC" — kotak merah berhuruf S (Stasiun). */
+#title::before {
+  content: "S"; display: inline-block; width: 16px; height: 16px;
+  background: var(--red); color: var(--paper-light); font-size: 11px;
+  line-height: 16px; text-align: center; letter-spacing: 0; margin-right: 9px;
+  vertical-align: 1px; border-radius: 2px;
 }
-button:hover { background: #1a2540; border-color: #F7C36F; }
+#title span { font-size: 13px; letter-spacing: 1px; color: var(--red); font-weight: bold; }
+#goal { font-size: 12px; letter-spacing: 0.5px; color: var(--ink); font-style: italic; }
+#topbtns { display: flex; gap: 8px; pointer-events: auto; }
+/* Tombol menu: perkamen + border tinta navy; hover jadi navy + teks krem. */
+button {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+  font-size: 14px; cursor: pointer;
+  background: var(--paper-light); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 3px; padding: 7px 12px;
+}
+button:hover { background: var(--ink); color: var(--paper-light); border-color: var(--ink); }
 /* Hint keyboard kecil di tombol (J / H / M) — disembunyikan di portrait */
-.kbd { font-size: 11px; color: #c9a86a; border: 1px solid #6b5a2e; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
-button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
+.kbd { font-size: 11px; color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; padding: 0 4px; margin-left: 2px; }
+button.selected { background: var(--ink); color: var(--paper-light); border-color: var(--ink); }
 
+/* Label scene: tag perkamen seperti "BRINEHOUND 5 m — ABOUT TO STRIKE". */
 #scene-label {
   position: absolute; top: 88px; left: 14px;
-  font-size: 15px; font-style: italic; color: #aebadb;
-  text-shadow: 0 1px 4px #000; pointer-events: none;
+  font-size: 15px; font-style: italic; color: var(--ink);
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
+  padding: 3px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  pointer-events: none;
 }
 /* Label scene disembunyikan selama dialog terbuka — tag di dialog yang memikul
    nama scene (perbaikan tabrakan label di portrait) */
 #stage.dialog-open #scene-label { display: none; }
 #hotspot-tip {
   position: absolute; display: none; pointer-events: none;
-  background: rgba(20,30,42,.95); border: 1px solid #F7C36F; border-radius: 20px;
-  color: #f5ead2; font-size: 14px; padding: 4px 12px; z-index: 5;
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
+  color: var(--ink); font-size: 14px; padding: 4px 12px; z-index: 5;
   box-shadow: 0 4px 14px rgba(0,0,0,.5);
   transform: translate(-50%, -130%); white-space: nowrap;
 }
 
+/* Kotak dialog: panel perkamen, border tinta 2px, potret bundar berbingkai
+   navy, nama pembicara serif kapital, tag scene merah di kanan atas. */
 #dialog {
   position: absolute; left: 4%; right: 4%; bottom: 118px;
-  background: rgba(20,30,42,.96); border: 1px solid #C9A86A; border-radius: 8px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
+  border: 2px solid var(--ink); border-radius: 4px;
   padding: 12px 16px 10px; box-shadow: 0 8px 32px rgba(0,0,0,.75); cursor: pointer; z-index: 6;
 }
-/* Kotak dialog gaya referensi: potret bundar di kiri, tag scene di kanan atas,
-   petunjuk "Klik atau tekan Spasi" di kanan bawah */
 #dialog-body { display: flex; gap: 12px; align-items: flex-start; }
-#dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px; }
+#dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px;
+  border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-light); }
 #dialog-main { flex: 1; min-width: 0; }
-#dialog-speaker { color: #F7C36F; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; }
-#dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: #f5ead2; }
+#dialog-speaker { color: var(--ink); font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; }
+#dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: var(--ink); }
 /* Strip ingatan Ratna v3: fakta yang ia ketahui soal progres pemain — hanya
    muncul saat Ratna yang bicara, ikut tersembunyi saat dialog diciutkan. */
-#dialog-memory { margin-top: 8px; font-size: 11px; color: #c9a86a; line-height: 1.6; }
-#dialog-memory .mem-label { color: #8fa3c8; font-style: italic; margin-right: 4px; }
+#dialog-memory { margin-top: 8px; font-size: 11px; color: var(--ink); line-height: 1.6; }
+#dialog-memory .mem-label { color: var(--ink-mute); font-style: italic; margin-right: 4px; }
 #dialog-memory .mem-chip {
-  display: inline-block; border: 1px solid #6b5a2e; border-radius: 999px;
-  color: #F7C36F; padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap;
-  background: rgba(247,195,111,.08);
+  display: inline-block; border: 1px solid var(--ink); border-radius: 3px;
+  color: var(--red); padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap;
+  background: rgba(179,64,46,.06); font-weight: bold;
 }
-#dialog-next { text-align: right; font-size: 12px; color: #8fa3c8; font-style: italic; }
+#dialog-next { text-align: right; font-size: 12px; color: var(--ink-mute); font-style: italic; }
 #dialog-tag {
   position: absolute; top: 10px; right: 48px; z-index: 7;
-  font-size: 11px; color: #d8b96a; border: 1px solid #6b5a2e; border-radius: 10px;
-  padding: 1px 8px; pointer-events: none; white-space: nowrap;
+  font-size: 11px; color: var(--red); background: var(--paper-deep);
+  border: 1px solid var(--ink); border-radius: 3px; letter-spacing: 1px;
+  padding: 1px 8px; pointer-events: none; white-space: nowrap; font-weight: bold;
 }
 /* Tombol ciutkan narasi di pojok dialog — portrait: narasi bisa diciutkan jadi strip tipis */
 #dialog-min {
   position: absolute; top: 8px; right: 10px; z-index: 7;
   padding: 2px 10px; font-size: 14px; line-height: 1.5;
-  background: #131c2e; border: 1px solid #3d4a68; border-radius: 4px;
-  color: #f0e6cc; cursor: pointer; min-height: 0;
+  background: var(--paper-light); border: 1.5px solid var(--ink); border-radius: 3px;
+  color: var(--ink); cursor: pointer; min-height: 0;
 }
 #dialog.collapsed { padding: 8px 44px 8px 14px; }
 #dialog.collapsed #dialog-text, #dialog.collapsed #dialog-next,
@@ -109,37 +151,40 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 #dialog.collapsed #dialog-memory { display: none; }
 #dialog.collapsed #dialog-speaker { margin-bottom: 0; padding-right: 0; }
 
-/* Bilah inventaris gaya referensi: label + petunjuk di kiri, 6 slot bernomor,
-   slot kosong redup. Garis atas emas tipis. */
+/* Bilah inventaris: strip perkamen bernomor seperti inventory Seventh Tide —
+   label serif kapital navy, 6 slot perkamen berbingkai tinta, angka merah. */
 #inventory {
   position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
   display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-  background: rgba(20,30,42,.94);
-  border-top: 1px solid #6b5a2e;
-  box-shadow: 0 -4px 16px rgba(0,0,0,.45);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
+  border-top: 2px solid var(--ink);
+  box-shadow: inset 0 3px 0 rgba(179,64,46,.55), 0 -4px 16px rgba(0,0,0,.45);
   z-index: 4;
 }
 #inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
-#inv-label { font-size: 15px; color: #F7C36F; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
-#inv-hint { font-size: 11px; color: #8fa3c8; line-height: 1.4; font-style: italic; }
+#inv-label { font-size: 15px; color: var(--ink); letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+#inv-hint { font-size: 11px; color: var(--ink-mute); line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
   position: relative;
   flex: 1 1 0; min-width: 52px; max-width: 78px; height: 78px;
-  border: 1px solid #3d4a68; border-radius: 4px;
-  background: #131c2e; display: flex; flex-direction: column;
+  border: 1.5px solid var(--ink); border-radius: 3px;
+  background: var(--paper-light); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px;
 }
-.inv-slot:hover { border-color: #F5C542; }
-.inv-slot.selected { border-color: #F7C36F; box-shadow: 0 0 10px rgba(247,195,111,.35); background: #1a2540; }
-.inv-slot.empty { background: #0e1526; border-color: #232c44; cursor: default; }
-.inv-slot.empty:hover { border-color: #232c44; }
+.inv-slot:hover { border-color: var(--red); }
+.inv-slot.selected { border: 2px solid var(--red); box-shadow: 0 0 10px rgba(179,64,46,.35); background: #fff8e2; }
+.inv-slot.empty { background: var(--paper-dim); border: 1px dashed #8a94a8; cursor: default; }
+.inv-slot.empty:hover { border-color: #8a94a8; }
 .inv-slot canvas { width: 40px; height: 40px; }
-.inv-slot .inv-name { font-size: 11px; color: #f5ead2; text-align: center; line-height: 1.15; }
-.inv-slot .inv-name.dim { color: #5a6a8c; font-style: italic; }
+.inv-slot .inv-name { font-size: 11px; color: var(--ink); text-align: center; line-height: 1.15; }
+.inv-slot .inv-name.dim { color: #8a94a8; font-style: italic; }
 .slot-num {
-  position: absolute; top: 2px; left: 5px; font-size: 10px; color: #c9a86a;
-  line-height: 1; pointer-events: none;
+  position: absolute; top: 2px; left: 5px; font-size: 10px; color: var(--red);
+  font-weight: bold; line-height: 1; pointer-events: none;
 }
 
 .hidden { display: none !important; }
@@ -148,29 +193,50 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
   position: absolute; inset: 0; background: rgba(5,5,16,.72);
   display: flex; align-items: center; justify-content: center; z-index: 10;
 }
+/* Panel modal/jurnal/finale: perkamen + border tinta 2px, judul serif kapital
+   navy dengan kotak merah di depan + garis merah di bawah (ala ALMANAC). */
 #modal-box, #journal-box, #finale-box, #victory-box {
-  width: min(620px, 88%); background: #131c2e; border: 1px solid #3d4a68;
-  border-radius: 10px; padding: 24px 26px; box-shadow: 0 10px 50px #000;
+  width: min(620px, 88%);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
+  border: 2px solid var(--ink);
+  border-radius: 4px; padding: 24px 26px; box-shadow: 0 10px 50px #000;
 }
 #modal-title, #journal-title, #finale-title, #victory-title {
-  font-size: 21px; color: #F5C542; letter-spacing: 1px; margin-bottom: 12px; text-align: center;
+  font-size: 21px; color: var(--ink); letter-spacing: 2px; font-weight: bold;
+  margin-bottom: 12px; text-align: center; text-transform: uppercase;
+  border-bottom: 1px solid var(--red); padding-bottom: 10px;
+}
+#modal-title::before, #journal-title::before, #finale-title::before {
+  content: ""; display: inline-block; width: 12px; height: 12px;
+  background: var(--red); margin-right: 10px; border-radius: 2px;
 }
 #modal-body, #journal-body, #finale-text, #victory-text {
-  font-size: 16px; line-height: 1.6; color: #f5ead2;
+  font-size: 16px; line-height: 1.6; color: var(--ink);
 }
 #modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 #journal-body { max-height: 300px; overflow-y: auto; }
-#journal-body .j-entry { border-left: 3px solid #F5C542; padding: 6px 10px; margin-bottom: 10px;
-  background: rgba(245,197,66,.06); }
-#journal-body .j-entry b { color: #F5C542; }
-#journal-body .j-entry .j-time { color: #8fa3c8; font-size: 12px; font-style: italic; }
+#journal-body .j-entry { border-left: 3px solid var(--red); padding: 6px 10px; margin-bottom: 10px;
+  background: rgba(179,64,46,.06); }
+#journal-body .j-entry b { color: var(--red); }
+#journal-body .j-entry .j-time { color: var(--ink-mute); font-size: 12px; font-style: italic; }
+/* Tombol aksi utama ala tombol MAKE: navy penuh, teks krem serif kapital. */
+#journal-close, #finale-btn, #victory-restart, #modal-actions button {
+  background: var(--ink); color: var(--paper-light); border: 2px solid var(--ink);
+  letter-spacing: 2px; text-transform: uppercase; font-weight: bold;
+}
+#journal-close:hover, #finale-btn:hover, #victory-restart:hover, #modal-actions button:hover {
+  background: var(--red); border-color: var(--red); color: var(--paper-light);
+}
 #journal-close { margin-top: 14px; display: block; margin-left: auto; margin-right: auto; }
 #finale-btn, #victory-restart { margin-top: 18px; display: block; margin-left: auto; margin-right: auto;
   font-size: 17px; padding: 10px 22px; }
 /* Finale: banner di atas kereta yang tiba supaya lokomotif + sorot tetap terlihat */
 #finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 240px; }
 #finale-box { width: min(680px, 90%); }
-#victory-sub { text-align: center; margin-top: 10px; color: #8fa3c8; font-style: italic; }
+#victory-sub { text-align: center; margin-top: 10px; color: var(--ink-mute); font-style: italic; }
 #victory-title { font-size: 30px; }
 
 /* Penanda hotspot berdenyut di atas canvas (dipakai mode screenshot) */
@@ -191,7 +257,7 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
   #topbar { position: static; order: 1; padding: 8px 10px; }
   #game { order: 2; width: 100%; height: auto; flex: none; }
   #dialog { order: 3; position: relative; left: auto; right: auto; bottom: auto;
-    margin: 10px 10px 0; border-radius: 8px; padding: 12px 48px 10px 16px; }
+    margin: 10px 10px 0; border-radius: 4px; padding: 12px 48px 10px 16px; }
   #inventory { order: 4; position: static; margin-top: 10px; height: 84px; padding: 8px 10px; }
   /* Topbar satu baris saja — judul + goal disembunyikan, tombol ringkas 40px.
      HUD v3 tetap terlihat di bawah tombol (jam + progres + objektif); chip tas
@@ -219,17 +285,17 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
   #inv-side { display: none; }
 }
 
-/* Kombinasi gembok: tiga roda kuningan */
+/* Kombinasi gembok: tiga roda perkamen berangka merah */
 .dials { display: flex; gap: 22px; justify-content: center; margin: 16px 0 6px; }
 .dial { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .dial button { font-size: 18px; padding: 2px 14px; line-height: 1; }
 .dial .dial-num {
-  width: 64px; height: 64px; border: 2px solid #F5C542; border-radius: 50%;
-  background: #F5C542;
-  color: #101728; font-size: 32px; font-weight: bold;
+  width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper-light);
+  color: var(--red); font-size: 32px; font-weight: bold;
   display: flex; align-items: center; justify-content: center;
 }
-.modal-note { text-align: center; color: #8fa3c8; font-style: italic; font-size: 14px; margin-top: 8px; }
+.modal-note { text-align: center; color: var(--ink-mute); font-style: italic; font-size: 14px; margin-top: 8px; }
 .lever-row { display: flex; gap: 26px; justify-content: center; margin: 14px 0; }
 .lever-btn { text-align: center; }
-.lever-btn .lever-pos { font-size: 13px; color: #F5C542; margin-top: 4px; }
+.lever-btn .lever-pos { font-size: 13px; color: var(--red); margin-top: 4px; font-weight: bold; }
