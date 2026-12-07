@@ -92,7 +92,7 @@ const fontsReady = (async () => {
    cerobong (0.365,0.03); lentera kondektur (0.85,0.508). Syal: ekor kanan
    x 0.70-0.99, y 0.30-0.62. */
 const RATNA_IMG = { x: 886, y: 257, w: 125.5, h: 251 }; // kaki figur di (945,500)
-const RATNA_EYE_L = { x: 938, y: 289 }, RATNA_EYE_R = { x: 948, y: 287 };
+const RATNA_EYE_L = { x: 945, y: 300 }, RATNA_EYE_R = { x: 960, y: 300 };
 const RATNA_LANTERN = { x: 910, y: 342 };
 const SCARF_IMG = { x: 870, y: 306, w: 135, h: 90 }; // di atas bahu Ratna
 
@@ -1641,7 +1641,7 @@ function drawWaiting(dt) {
     ctx.fillText('Koper terbuka', 580, 530);
   }
   if (!state.flags.ticketFound) {
-    ctx.save(); ctx.translate(360, 448); ctx.rotate(-0.2);
+    ctx.save(); ctx.translate(500, 452); ctx.rotate(-0.2);
     ctx.fillStyle = PAL.cream; ctx.fillRect(-16, -8, 32, 16);
     ctx.fillStyle = '#7a1f1f'; ctx.font = 'bold 9px Georgia'; ctx.textAlign = 'center';
     ctx.fillText('4·7·2', 0, 3); ctx.restore();
@@ -2047,8 +2047,8 @@ function drawOffice(dt) {
   lightPool(640, 545, 220, 0.22);       // kolam cahaya lampu gantung di lantai
   // peta dinding — petanya sudah dilukis (garis merah tanpa label); tinggal labelnya
   ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'left';
-  ctx.fillText('HALIMUN ★', 940, 230); ctx.fillText('BANDUNG', 1020, 140);
-  ctx.font = '11px Georgia'; ctx.fillText('Jalur Priangan', 900, 140);
+  ctx.fillText('HALIMUN ★', 940, 230); ctx.fillText('BANDUNG', 940, 158);
+  ctx.font = '11px Georgia'; ctx.fillText('Jalur Priangan', 940, 140);
   // lemari arsip — lemarinya sudah dilukis (panel polos); tinggal labelnya
   ctx.fillStyle = PAL.gold; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
   ctx.fillText('ARSIP 1928–2026', 220, 200);
