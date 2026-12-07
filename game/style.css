@@ -1,7 +1,13 @@
 /* Stasiun Kabut: Kereta Terakhir — gaya Seventh Tide: panel perkamen krem,
-   tinta navy, aksen merah bata, serif kapital letterspacing lebar. Tanpa font
-   eksternal — hanya stack serif sistem, nol request network. */
+   tinta navy, aksen merah bata, serif kapital letterspacing lebar. Font
+   dibundel lokal (@font-face dari game/assets/fonts, OFL) — nol request network. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Font display dibundel lokal (OFL, offline): Noto Serif Display Condensed
+   Bold untuk judul, Noto Serif untuk isi. Nama 'Georgia' dialihkan ke
+   Noto Serif supaya semua teks canvas yang menyebut Georgia ikut serif baru. */
+@font-face { font-family: 'Georgia'; src: url('assets/fonts/stasiun-serif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Georgia'; src: url('assets/fonts/stasiun-serif-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Stasiun Display'; src: url('assets/fonts/stasiun-display.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 html, body { height: 100%; background: #101728; }
 body {
   font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
@@ -63,7 +69,7 @@ body {
 #hud-clock { color: var(--red); font-weight: bold; font-size: 13px; }
 #hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-style: italic; }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
-#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: var(--ink); }
+#title { font-family: 'Stasiun Display', Georgia, serif; font-size: 19px; letter-spacing: 3px; font-weight: bold; color: var(--ink); }
 /* Cap stempel merah ala "THE ALMANAC" — kotak merah berhuruf S (Stasiun). */
 #title::before {
   content: "S"; display: inline-block; width: 16px; height: 16px;
@@ -120,7 +126,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px;
   border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-light); }
 #dialog-main { flex: 1; min-width: 0; }
-#dialog-speaker { color: var(--ink); font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; }
+#dialog-speaker { font-family: 'Stasiun Display', Georgia, serif; color: var(--ink); font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; }
 #dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: var(--ink); }
 /* Strip ingatan Ratna v3: fakta yang ia ketahui soal progres pemain — hanya
    muncul saat Ratna yang bicara, ikut tersembunyi saat dialog diciutkan. */
@@ -165,7 +171,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   z-index: 4;
 }
 #inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
-#inv-label { font-size: 15px; color: var(--ink); letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+#inv-label { font-family: 'Stasiun Display', Georgia, serif; font-size: 15px; color: var(--ink); letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
 #inv-hint { font-size: 11px; color: var(--ink-mute); line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
@@ -205,6 +211,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   border-radius: 4px; padding: 24px 26px; box-shadow: 0 10px 50px #000;
 }
 #modal-title, #journal-title, #finale-title, #victory-title {
+  font-family: 'Stasiun Display', Georgia, serif;
   font-size: 21px; color: var(--ink); letter-spacing: 2px; font-weight: bold;
   margin-bottom: 12px; text-align: center; text-transform: uppercase;
   border-bottom: 1px solid var(--red); padding-bottom: 10px;
@@ -292,7 +299,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 .dial .dial-num {
   width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%;
   background: var(--paper-light);
-  color: var(--red); font-size: 32px; font-weight: bold;
+  color: var(--red); font-family: 'Stasiun Display', Georgia, serif; font-size: 32px; font-weight: bold;
   display: flex; align-items: center; justify-content: center;
 }
 .modal-note { text-align: center; color: var(--ink-mute); font-style: italic; font-size: 14px; margin-top: 8px; }
