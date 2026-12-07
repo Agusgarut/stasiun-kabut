@@ -188,6 +188,91 @@ const sfx = {
   dial() { tone(880, 0.05, 'square', 0.06); },
 };
 
+/* ---------------- Ambience kontinu (angin, hujan, jangkrik, lolongan) -------- */
+/* Prosedural Web Audio, tanpa file — tetap offline, zero network. Graf dibuat
+   sekali (setelah gestur pertama, sesuai autoplay policy) dan hidup terus;
+   tombol Audio hanya menaikkan/menurunkan master gain + timer satwa. */
+const amb = { built: false, on: false, master: null, timers: [] };
+function whiteNoiseBuffer(sec) {
+  const ac = audio(); const len = Math.floor(ac.sampleRate * sec);
+  const buf = ac.createBuffer(1, len, ac.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+function brownNoiseBuffer(sec) {
+  const ac = audio(); const len = Math.floor(ac.sampleRate * sec);
+  const buf = ac.createBuffer(1, len, ac.sampleRate); const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+  return buf;
+}
+function buildAmbience() {
+  const ac = audio(); if (!ac || amb.built) return;
+  const master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  // deru angin malam: brown noise loop -> lowpass (LFO pelan) + hembusan
+  const windSrc = ac.createBufferSource(); windSrc.buffer = brownNoiseBuffer(4); windSrc.loop = true;
+  const windF = ac.createBiquadFilter(); windF.type = 'lowpass'; windF.frequency.value = 380; windF.Q.value = 0.6;
+  const windG = ac.createGain(); windG.gain.value = 0.14;
+  const windLfo = ac.createOscillator(); windLfo.frequency.value = 0.07;
+  const windLfoG = ac.createGain(); windLfoG.gain.value = 160;
+  windLfo.connect(windLfoG); windLfoG.connect(windF.frequency);
+  const gustLfo = ac.createOscillator(); gustLfo.frequency.value = 0.11;
+  const gustG = ac.createGain(); gustG.gain.value = 0.05;
+  gustLfo.connect(gustG); gustG.connect(windG.gain);
+  windSrc.connect(windF); windF.connect(windG); windG.connect(master);
+  windSrc.start(); windLfo.start(); gustLfo.start();
+  // gemercik rintik hujan di atap: white noise loop -> bandpass 2600Hz, pelan
+  const rainSrc = ac.createBufferSource(); rainSrc.buffer = whiteNoiseBuffer(2); rainSrc.loop = true;
+  const rainF = ac.createBiquadFilter(); rainF.type = 'bandpass'; rainF.frequency.value = 2600; rainF.Q.value = 0.4;
+  const rainG = ac.createGain(); rainG.gain.value = 0.045;
+  rainSrc.connect(rainF); rainF.connect(rainG); rainG.connect(master);
+  rainSrc.start();
+  amb.master = master; amb.built = true;
+}
+function cricketBurst() {
+  if (!amb.on || !state.sound) return;
+  const n = 3 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < n; i++) setTimeout(() => { if (state.sound && amb.on) tone(4200, 0.07, 'sine', 0.018); }, i * 95);
+  amb.timers.push(setTimeout(cricketBurst, 2500 + Math.random() * 4500));
+}
+function dogHowl() {
+  if (!amb.on || !state.sound) return;
+  const ac = audio(); if (!ac || !amb.master) return;
+  const t0 = ac.currentTime + 0.05;
+  const o = ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(240, t0);
+  o.frequency.exponentialRampToValueAtTime(420, t0 + 0.9);
+  o.frequency.exponentialRampToValueAtTime(260, t0 + 2.1);
+  const vib = ac.createOscillator(); vib.frequency.value = 5.5;
+  const vibG = ac.createGain(); vibG.gain.value = 8;
+  vib.connect(vibG); vibG.connect(o.frequency);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.3);
+  o.connect(g); g.connect(amb.master);
+  o.start(t0); vib.start(t0); o.stop(t0 + 2.4); vib.stop(t0 + 2.4);
+  amb.timers.push(setTimeout(dogHowl, 45000 + Math.random() * 45000));
+}
+function setAmbience(on) {
+  if (on) {
+    if (!state.sound) return;
+    buildAmbience();
+    const ac = audio(); if (!ac || !amb.master) return;
+    if (!amb.on) {
+      amb.on = true;
+      amb.master.gain.cancelScheduledValues(ac.currentTime);
+      amb.master.gain.linearRampToValueAtTime(0.5, ac.currentTime + 1.5);
+      amb.timers.push(setTimeout(cricketBurst, 1200 + Math.random() * 2000));
+      amb.timers.push(setTimeout(dogHowl, 20000 + Math.random() * 25000));
+    }
+  } else {
+    amb.timers.forEach(clearTimeout); amb.timers = [];
+    amb.on = false;
+    if (amb.master) { const ac = audio(); if (ac) amb.master.gain.linearRampToValueAtTime(0, ac.currentTime + 0.4); }
+  }
+}
+
 /* ---------------- Dialog & Jurnal ---------------- */
 function say(speaker, text) {
   state.dialogQueue.push({ speaker, text });
@@ -413,41 +498,44 @@ function drawIconPadlock(c) {
 }
 
 /* ---------------- Hotspot ---------------- */
-/* Setiap hotspot: {id, x,y,w,h, label(id/en), scene, action} */
+/* Setiap hotspot: {id, x,y,w,h, label(id/en), scene, action, kind}
+   kind: 'inspect' = periksa (kaca pembesar), 'use' = pakai/ambil/bicara (tangan),
+   'grab' = tarik tuas (genggam), 'nav' = pindah scene (alias) */
 function L(id, en) { return state.lang === 'en' ? en : id; }
+const CURSOR_BY_KIND = { inspect: 'zoom-in', use: 'pointer', grab: 'grab', nav: 'alias' };
 const HOTSPOTS = {
   waiting: [
-    { id: 'ratna', x: 880, y: 250, w: 150, h: 260, label: () => L('Ratna — Penumpang', 'Ratna — Passenger'), action: talkRatna },
-    { id: 'suitcase', x: 480, y: 430, w: 150, h: 90, label: () => L('Koper Kulit Tua', 'Old Leather Suitcase'), action: openSuitcase },
-    { id: 'bench', x: 300, y: 420, w: 260, h: 110, label: () => L('Bangku Kayu', 'Wooden Bench'), action: examineBench },
-    { id: 'clock', x: 560, y: 70, w: 130, h: 130, label: () => L('Jam Dinding — 23:45', 'Wall Clock — 23:45'), action: examineClock },
-    { id: 'loket', x: 90, y: 190, w: 170, h: 220, label: () => L('Loket Tiket (Terkunci)', 'Ticket Office (Locked)'), action: examineLoket },
-    { id: 'board', x: 1080, y: 120, w: 130, h: 170, label: () => L('Papan Pengumuman', 'Notice Board'), action: examineBoard },
-    { id: 'window', x: 700, y: 110, w: 160, h: 200, label: () => L('Jendela Berkabut', 'Foggy Window'), action: examineWindow },
-    { id: 'floorboard', x: 640, y: 560, w: 120, h: 34, hidden: true, label: () => L('Papan Lantai Longgar', 'Loose Floorboard'), action: examineFloorboard },
-    { id: 'nav-platform', x: 1150, y: 300, w: 110, h: 300, label: () => t('toPlatform'), action: () => goScene('platform') },
-    { id: 'nav-office', x: 10, y: 300, w: 80, h: 300, label: () => t('toOffice'), action: () => goScene('office') },
+    { id: 'ratna', kind: 'use', x: 880, y: 250, w: 150, h: 260, label: () => L('Ratna — Penumpang', 'Ratna — Passenger'), action: talkRatna },
+    { id: 'suitcase', kind: 'use', x: 480, y: 430, w: 150, h: 90, label: () => L('Koper Kulit Tua', 'Old Leather Suitcase'), action: openSuitcase },
+    { id: 'bench', kind: 'inspect', x: 300, y: 420, w: 260, h: 110, label: () => L('Bangku Kayu', 'Wooden Bench'), action: examineBench },
+    { id: 'clock', kind: 'inspect', x: 560, y: 70, w: 130, h: 130, label: () => L('Jam Dinding — 23:45', 'Wall Clock — 23:45'), action: examineClock },
+    { id: 'loket', kind: 'inspect', x: 90, y: 190, w: 170, h: 220, label: () => L('Loket Tiket (Terkunci)', 'Ticket Office (Locked)'), action: examineLoket },
+    { id: 'board', kind: 'inspect', x: 1080, y: 120, w: 130, h: 170, label: () => L('Papan Pengumuman', 'Notice Board'), action: examineBoard },
+    { id: 'window', kind: 'inspect', x: 700, y: 110, w: 160, h: 200, label: () => L('Jendela Berkabut', 'Foggy Window'), action: examineWindow },
+    { id: 'floorboard', kind: 'inspect', x: 640, y: 560, w: 120, h: 34, hidden: true, label: () => L('Papan Lantai Longgar', 'Loose Floorboard'), action: examineFloorboard },
+    { id: 'nav-platform', kind: 'nav', x: 1150, y: 300, w: 110, h: 300, label: () => t('toPlatform'), action: () => goScene('platform') },
+    { id: 'nav-office', kind: 'nav', x: 10, y: 300, w: 80, h: 300, label: () => t('toOffice'), action: () => goScene('office') },
   ],
   platform: [
-    { id: 'lever1', x: 500, y: 300, w: 70, h: 90, label: () => L('Tuas 1', 'Lever 1'), action: () => pullLever(0) },
-    { id: 'lever2', x: 590, y: 300, w: 70, h: 90, label: () => L('Tuas 2', 'Lever 2'), action: () => pullLever(1) },
-    { id: 'lever3', x: 680, y: 300, w: 70, h: 90, label: () => L('Tuas 3', 'Lever 3'), action: () => pullLever(2) },
-    { id: 'leverbox', x: 500, y: 390, w: 250, h: 80, label: () => L('Kotak Tuas', 'Lever Box'), action: openLeverBox },
-    { id: 'signal', x: 560, y: 90, w: 160, h: 330, label: () => L('Tiang Sinyal', 'Signal Post'), action: examineSignal },
-    { id: 'schedule', x: 180, y: 150, w: 140, h: 180, label: () => L('Papan Jadwal', 'Schedule Board'), action: examineSchedule },
-    { id: 'cart', x: 880, y: 430, w: 190, h: 110, label: () => L('Gerobak Bagasi', 'Luggage Cart'), action: examineCart },
-    { id: 'pbench', x: 900, y: 300, w: 170, h: 110, label: () => L('Bangku Peron', 'Platform Bench'), action: examinePBench },
-    { id: 'tracks', x: 380, y: 520, w: 520, h: 120, label: () => L('Rel ke Kabut', 'Rails into the Fog'), action: examineTracks },
-    { id: 'nav-waiting', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
+    { id: 'lever1', kind: 'grab', x: 500, y: 300, w: 70, h: 90, label: () => L('Tuas 1', 'Lever 1'), action: () => pullLever(0) },
+    { id: 'lever2', kind: 'grab', x: 590, y: 300, w: 70, h: 90, label: () => L('Tuas 2', 'Lever 2'), action: () => pullLever(1) },
+    { id: 'lever3', kind: 'grab', x: 680, y: 300, w: 70, h: 90, label: () => L('Tuas 3', 'Lever 3'), action: () => pullLever(2) },
+    { id: 'leverbox', kind: 'use', x: 500, y: 390, w: 250, h: 80, label: () => L('Kotak Tuas', 'Lever Box'), action: openLeverBox },
+    { id: 'signal', kind: 'inspect', x: 560, y: 90, w: 160, h: 330, label: () => L('Tiang Sinyal', 'Signal Post'), action: examineSignal },
+    { id: 'schedule', kind: 'inspect', x: 180, y: 150, w: 140, h: 180, label: () => L('Papan Jadwal', 'Schedule Board'), action: examineSchedule },
+    { id: 'cart', kind: 'inspect', x: 880, y: 430, w: 190, h: 110, label: () => L('Gerobak Bagasi', 'Luggage Cart'), action: examineCart },
+    { id: 'pbench', kind: 'inspect', x: 900, y: 300, w: 170, h: 110, label: () => L('Bangku Peron', 'Platform Bench'), action: examinePBench },
+    { id: 'tracks', kind: 'inspect', x: 380, y: 520, w: 520, h: 120, label: () => L('Rel ke Kabut', 'Rails into the Fog'), action: examineTracks },
+    { id: 'nav-waiting', kind: 'nav', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
   ],
   office: [
-    { id: 'telegraph', x: 480, y: 300, w: 220, h: 150, label: () => L('Mesin Telegraf', 'Telegraph Machine'), action: readTelegraph },
-    { id: 'drawer', x: 560, y: 420, w: 110, h: 76, hidden: true, label: () => L('Laci Meja', 'Desk Drawer'), action: openDrawer },
-    { id: 'desk', x: 380, y: 380, w: 420, h: 130, label: () => L('Meja Kerja', 'Work Desk'), action: examineDesk },
-    { id: 'map', x: 880, y: 110, w: 220, h: 180, label: () => L('Peta Dinding', 'Wall Map'), action: examineMap },
-    { id: 'cabinet', x: 150, y: 180, w: 140, h: 280, label: () => L('Lemari Arsip', 'Archive Cabinet'), action: examineCabinet },
-    { id: 'coat', x: 1120, y: 180, w: 110, h: 240, label: () => L('Gantungan Mantel & Topi', 'Coat Rack & Hat'), action: examineCoat },
-    { id: 'nav-waiting2', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
+    { id: 'telegraph', kind: 'use', x: 480, y: 300, w: 220, h: 150, label: () => L('Mesin Telegraf', 'Telegraph Machine'), action: readTelegraph },
+    { id: 'drawer', kind: 'use', x: 560, y: 420, w: 110, h: 76, hidden: true, label: () => L('Laci Meja', 'Desk Drawer'), action: openDrawer },
+    { id: 'desk', kind: 'inspect', x: 380, y: 380, w: 420, h: 130, label: () => L('Meja Kerja', 'Work Desk'), action: examineDesk },
+    { id: 'map', kind: 'inspect', x: 880, y: 110, w: 220, h: 180, label: () => L('Peta Dinding', 'Wall Map'), action: examineMap },
+    { id: 'cabinet', kind: 'inspect', x: 150, y: 180, w: 140, h: 280, label: () => L('Lemari Arsip', 'Archive Cabinet'), action: examineCabinet },
+    { id: 'coat', kind: 'inspect', x: 1120, y: 180, w: 110, h: 240, label: () => L('Gantungan Mantel & Topi', 'Coat Rack & Hat'), action: examineCoat },
+    { id: 'nav-waiting2', kind: 'nav', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
   ],
 };
 function hotspotsHere() { return HOTSPOTS[state.scene] || []; }
@@ -773,9 +861,13 @@ $('btn-lang').addEventListener('click', () => {
 function toggleSound() {
   state.sound = !state.sound;
   applyLang();
-  if (state.sound) sfx.click();
+  if (state.sound) { sfx.click(); setAmbience(true); }
+  else setAmbience(false);
 }
 $('btn-sound').addEventListener('click', toggleSound);
+// ambience mulai pada interaksi pertama pemain (autoplay policy: AudioContext
+// butuh gestur) — hanya bila suara menyala; setAmbience idempotent.
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (state.sound) setAmbience(true); }, { once: true }));
 /* Pintasan keyboard gaya referensi (tombol menampilkan [J] [H] [M]):
    Spasi = lanjut dialog, J = jurnal, M = suara, H = petunjuk, 1-6 = pilih slot tas */
 document.addEventListener('keydown', e => {
@@ -831,11 +923,31 @@ function drawFog(dt) {
   });
 }
 function drawRain(dt) {
+  // hujan miring tertiup angin malam: sudut berubah pelan mengikuti hembusan
+  // (bukan garis vertikal statis) — faktor angin 0,24..0,49, ~14-26 derajat
+  const wind = 0.34 + 0.10 * Math.sin(state.time * 0.5) + 0.05 * Math.sin(state.time * 1.3 + 2);
   ctx.strokeStyle = 'rgba(180,195,235,0.28)'; ctx.lineWidth = 1.2;
   rain.forEach(r => {
-    r.y += r.v * dt; r.x -= r.v * dt * 0.18;
+    r.y += r.v * dt; r.x -= r.v * dt * wind;
     if (r.y > H) { r.y = -20; r.x = rand(0, W + 100); }
-    line(r.x, r.y, r.x - r.l * 0.18, r.y + r.l); ctx.stroke();
+    line(r.x, r.y, r.x - r.l * wind, r.y + r.l); ctx.stroke();
+  });
+}
+const mistBands = [];
+for (let i = 0; i < 6; i++) mistBands.push({ x: rand(-200, W), y: rand(540, 690), w: rand(320, 580), h: rand(26, 60), v: rand(10, 26), a: rand(0.05, 0.11) });
+function drawMist(dt) {
+  // lapisan kabut tipis di bawah layar peron: pita horizontal panjang yang
+  // bergerak perlahan kiri → kanan, memperkuat dinginnya pegunungan malam
+  mistBands.forEach(m => {
+    m.x += m.v * dt; if (m.x - m.w / 2 > W) m.x = -m.w / 2;
+    ctx.save();
+    ctx.translate(m.x, m.y); ctx.scale(1, m.h / m.w);
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, m.w / 2);
+    g.addColorStop(0, 'rgba(170,190,225,' + m.a + ')');
+    g.addColorStop(1, 'rgba(170,190,225,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, m.w / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   });
 }
 function lanternGlow(x, y, r, strength) {
@@ -845,6 +957,16 @@ function lanternGlow(x, y, r, strength) {
   g.addColorStop(0.5, 'rgba(247,195,111,' + (0.22 * strength) + ')');
   g.addColorStop(1, 'rgba(247,195,111,0)');
   ctx.fillStyle = g; ell(x, y, r, r); ctx.fill();
+}
+function flame(seed) {
+  // kerlap-kerlip api yang tidak beraturan (value noise 1D): target acak baru
+  // tiap ~0,12 detik, interpolasi halus — seperti nyala ditiup angin malam,
+  // BUKAN denyut sinus beraturan. Amplitudo kecil (±11%), pengali kekuatan glow.
+  const t = state.time * 8;
+  const i = Math.floor(t), f = t - i;
+  const hash = n => { const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const u = f * f * (3 - 2 * f);
+  return 0.86 + (hash(i) + (hash(i + 1) - hash(i)) * u) * 0.22;
 }
 function contactShadow(x, y, w, alpha) {
   // bayangan kontak lembut di bawah karakter/objek (referensi): elips
@@ -1017,8 +1139,8 @@ function drawRatna(x, y, s, t) {
   ctx.fillStyle = '#1c1410';
   ell(x - 5 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
   ell(x + 6 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
-  // lentera di tangan
-  lanternGlow(x + 52 * s + sway, y + 104 * s, 70, 1);
+  // lentera di tangan — apinya berkerlip ditiup angin malam
+  lanternGlow(x + 52 * s + sway, y + 104 * s, 70, flame(0));
   ctx.fillStyle = '#141c30'; rr(x + 44 * s + sway, y + 90 * s, 16 * s, 26 * s, 3); ctx.fill();
   ctx.fillStyle = PAL.gold; rr(x + 47 * s + sway, y + 95 * s, 10 * s, 16 * s, 2); ctx.fill();
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2;
@@ -1159,8 +1281,8 @@ function drawWaiting(dt) {
   }
   // Ratna di dekat jendela
   drawRatna(945, 300, 1, state.time);
-  // lentera amber di atas meja kecil
-  lanternGlow(190, 470, 90, 0.8);
+  // lentera amber di atas meja kecil — apinya berkerlip ditiup angin malam
+  lanternGlow(190, 470, 90, 0.8 * flame(2.7));
   ctx.fillStyle = '#141c30'; ctx.fillRect(180, 470, 20, 40);
   ctx.fillStyle = PAL.gold; ell(190, 462, 9, 12); ctx.fill();
   // pintu navigasi
@@ -1341,6 +1463,7 @@ function drawPlatform(dt) {
   ctx.fillStyle = '#4a3421'; rr(920, 380, 60, 22, 4); ctx.fill();
   drawNavDoor(10, 300, '←', 'TUNGGU');
   drawRain(dt);
+  drawMist(dt); // kabut tipis bergerak di bawah layar peron
 }
 
 /* ---------------- Scene: Ruang Kepala Stasiun ---------------- */
@@ -1419,11 +1542,11 @@ function drawOffice(dt) {
   ctx.fillStyle = PAL.gold; rr(560, 380, 60, 14, 4); ctx.fill();
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(700, 360); ctx.quadraticCurveTo(760, 300, 780, 380); ctx.stroke();
-  // lentera meja
-  lanternGlow(760, 380, 80, 0.7);
+  // lentera meja — apinya berkerlip ditiup angin malam
+  lanternGlow(760, 380, 80, 0.7 * flame(5.1));
   ctx.fillStyle = PAL.gold; ell(760, 380, 8, 11); ctx.fill();
-  // lampu gantung (emas #F5C542)
-  lanternGlow(640, 60, 120, 0.5);
+  // lampu gantung (emas #F5C542) — apinya berkerlip ditiup angin malam
+  lanternGlow(640, 60, 120, 0.5 * flame(8.4));
   ctx.strokeStyle = '#141c30'; ctx.lineWidth = 3; line(640, 0, 640, 44); ctx.stroke();
   ctx.fillStyle = PAL.gold; ell(640, 56, 12, 16); ctx.fill();
   drawNavDoor(10, 300, '←', 'TUNGGU');
@@ -1519,7 +1642,7 @@ canvas.addEventListener('mousemove', e => {
   state.mouse = { x: p.x, y: p.y };
   const h = hotspotAt(p.x, p.y);
   state.hover = h ? h.id : null;
-  canvas.style.cursor = h ? 'pointer' : 'default';
+  canvas.style.cursor = h ? (CURSOR_BY_KIND[h.kind] || 'pointer') : 'default';
 });
 canvas.addEventListener('mouseleave', () => { state.hover = null; canvas.style.cursor = 'default'; });
 // Umpan balik ketuk (mouse & sentuhan): glow sesaat pada objek yang diketuk,
