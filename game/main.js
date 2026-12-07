@@ -262,10 +262,10 @@ function currentObjective() {
   return t('obj' + (i < 0 ? 7 : i));
 }
 function renderHUD() {
-  $('hud-clock').innerHTML = '🕐 <b class="hud-num">' + fmtClock() + '</b> · <b class="hud-num">' + minutesLeft() + '</b> ' + t('minLeft');
-  $('hud-steps').innerHTML = '✓ <b class="hud-num">' + stepsDone() + '/8</b> ' + t('stepsWord');
-  $('hud-inv').innerHTML = '🎒 <b class="hud-num">' + state.inv.length + '/6</b>';
-  $('hud-obj').textContent = '🎯 ' + currentObjective();
+  $('hud-clock').innerHTML = '<span class="hc-ico">🕐</span><span class="hc-main"><b class="hud-num hc-title">' + fmtClock() + '</b><span class="hc-sub">' + minutesLeft() + ' ' + t('minLeft') + '</span></span>';
+  $('hud-steps').innerHTML = '<span class="hc-ico">✓</span><span class="hc-main"><b class="hud-num hc-title">' + stepsDone() + '/8</b><span class="hc-sub">' + t('stepsWord') + '</span></span>';
+  $('hud-inv').innerHTML = '<span class="hc-ico">🎒</span><span class="hc-main"><b class="hud-num hc-title">' + state.inv.length + '/6</b><span class="hc-sub">' + t('bag') + '</span></span>';
+  $('hud-obj').innerHTML = '<span class="hc-ico">🎯</span><span class="hc-main"><span class="hc-title">' + currentObjective() + '</span><span class="hc-sub">✓ <b class="hud-num">' + stepsDone() + '/8</b></span></span>';
   $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + ' · ' + fmtClock() + '</span>';
 }
 function ratnaMemory() {

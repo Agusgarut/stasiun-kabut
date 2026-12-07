@@ -50,40 +50,49 @@ body {
    kapital navy, jam merah besar, garis bawah navy + garis merah tipis. */
 #topbar {
   position: absolute; top: 0; left: 0; right: 0;
-  display: flex; flex-direction: column; align-items: stretch; gap: 4px;
-  padding: 6px 14px 7px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  padding: 5px 14px 6px;
   background-color: var(--paper);
   background-image:
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
-  border-bottom: 2px solid var(--ink);
-  box-shadow: 0 2px 0 var(--red), 0 6px 18px rgba(0,0,0,.5);
+  border-bottom: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--red), 0 6px 18px rgba(0,0,0,.5);
   pointer-events: none;
 }
 #toprow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 /* HUD sistem v3: jam + countdown, progres langkah, isi tas, objektif saat ini.
    Satu baris di bawah judul — satu screenshot langsung terbaca padat. */
 #hud { display: flex; gap: 8px; align-items: center; pointer-events: none; }
+/* Kartu HUD gaya SQUALL Seventh Tide: kartu krem chunky ber-border navy tebal —
+   ikon kiri + judul tebal condensed + baris deskripsi kecil. */
 .hud-chip {
-  background: var(--paper-deep); border: 1.5px solid var(--ink); border-radius: 3px;
-  color: var(--ink); font-size: 13px; letter-spacing: 0.5px; padding: 2px 10px;
-  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--paper-light); border: 2px solid var(--ink); border-radius: 4px;
+  color: var(--ink); padding: 2px 11px 3px; white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(34,48,79,.35), inset 0 -3px 0 rgba(34,48,79,.08);
 }
-/* Angka HUD merah tebal: jam, hitungan langkah, isi tas — dibungkus <b class="hud-num"> di JS. */
-.hud-num { color: var(--red); font-weight: bold; text-shadow: var(--engrave-red); }
-#hud-clock { color: var(--red); font-weight: bold; font-size: 16px; letter-spacing: 1px;
-  border-color: var(--red); background: #f6e3c8; text-shadow: var(--engrave-red); }
-#hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-style: italic; }
+.hc-ico { font-size: 15px; line-height: 1; flex: none; }
+.hc-main { display: flex; flex-direction: column; line-height: 1.12; min-width: 0; }
+.hc-title { font-family: 'Stasiun Display', Georgia, serif; font-weight: 900; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink); -webkit-text-stroke: .45px currentColor; paint-order: stroke fill; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-sub { font-size: 10px; color: var(--ink-mute); font-style: italic; white-space: nowrap; }
+/* Angka HUD merah tebal (900 + stroke tipis, display saja): jam, hitungan
+   langkah, isi tas — dibungkus <b class="hud-num"> di JS. */
+.hud-num { color: var(--red); font-weight: 900; text-shadow: var(--engrave-red); -webkit-text-stroke: .45px currentColor; paint-order: stroke fill; }
+#hud-clock { border-color: var(--red); background: #f6e3c8;
+  box-shadow: 0 2px 0 rgba(154,47,30,.4), inset 0 -3px 0 rgba(154,47,30,.10); }
+#hud-clock .hc-title { font-size: 16px; }
+#hud-obj { flex: 1 1 auto; min-width: 0; }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
-#title { font-family: 'Stasiun Display', Georgia, serif; font-size: 26px; letter-spacing: 4px; font-weight: bold; color: var(--ink); text-shadow: var(--engrave); }
+#title { font-family: 'Stasiun Display', Georgia, serif; font-size: 26px; letter-spacing: 4px; font-weight: 900; color: var(--ink); text-shadow: var(--engrave); -webkit-text-stroke: .5px var(--ink); paint-order: stroke fill; }
 /* Cap stempel merah ala "THE ALMANAC" — kotak merah berhuruf S (Stasiun). */
 #title::before {
   content: "S"; display: inline-block; width: 22px; height: 22px;
-  background: var(--red); color: var(--paper-light); font-size: 15px;
+  background: var(--red); color: var(--paper-light); font-size: 15px; font-weight: 900;
   line-height: 22px; text-align: center; letter-spacing: 0; margin-right: 10px;
   vertical-align: 2px; border-radius: 2px;
 }
-#title span { font-size: 16px; letter-spacing: 2px; color: var(--red); font-weight: bold; text-shadow: var(--engrave-red); }
+#title span { font-size: 16px; letter-spacing: 2px; color: var(--red); font-weight: 900; text-shadow: var(--engrave-red); -webkit-text-stroke: .4px var(--red); paint-order: stroke fill; }
 #goal { font-size: 13px; letter-spacing: 0.5px; color: var(--ink); font-style: italic; }
 #topbtns { display: flex; gap: 8px; pointer-events: auto; }
 /* Tombol menu: perkamen + border tinta navy; hover jadi navy + teks krem. */
@@ -100,21 +109,21 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 
 /* Label scene: tag perkamen seperti "BRINEHOUND 5 m — ABOUT TO STRIKE". */
 #scene-label {
-  position: absolute; top: 92px; left: 14px;
+  position: absolute; top: 100px; left: 14px;
   font-family: 'Stasiun Display', Georgia, serif;
-  font-size: 17px; font-style: italic; letter-spacing: 1px; color: var(--ink);
-  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
-  padding: 4px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.45);
-  pointer-events: none; text-shadow: var(--engrave);
+  font-size: 17px; font-style: italic; font-weight: 900; letter-spacing: 1px; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 4px;
+  padding: 4px 12px; box-shadow: 0 2px 0 rgba(34,48,79,.35), 0 3px 10px rgba(0,0,0,.45);
+  pointer-events: none; text-shadow: var(--engrave); -webkit-text-stroke: .5px var(--ink); paint-order: stroke fill;
 }
 /* Label scene disembunyikan selama dialog terbuka — tag di dialog yang memikul
    nama scene (perbaikan tabrakan label di portrait) */
 #stage.dialog-open #scene-label { display: none; }
 #hotspot-tip {
   position: absolute; display: none; pointer-events: none;
-  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
-  color: var(--ink); font-size: 15px; font-weight: bold; letter-spacing: 0.5px; padding: 5px 13px; z-index: 5;
-  box-shadow: 0 4px 14px rgba(0,0,0,.5); text-shadow: var(--engrave);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 4px;
+  color: var(--ink); font-size: 15px; font-weight: 900; letter-spacing: 0.5px; padding: 5px 13px; z-index: 5;
+  box-shadow: 0 2px 0 rgba(34,48,79,.35), 0 4px 14px rgba(0,0,0,.5); text-shadow: var(--engrave); -webkit-text-stroke: .4px var(--ink); paint-order: stroke fill;
   transform: translate(-50%, -130%); white-space: nowrap;
 }
 
@@ -126,14 +135,14 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   background-image:
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
-  border: 2px solid var(--ink); border-radius: 4px;
+  border: 3px solid var(--ink); border-radius: 4px;
   padding: 12px 16px 10px; box-shadow: 0 8px 32px rgba(0,0,0,.75); cursor: pointer; z-index: 6;
 }
 #dialog-body { display: flex; gap: 12px; align-items: flex-start; }
 #dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px;
   border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-light); }
 #dialog-main { flex: 1; min-width: 0; }
-#dialog-speaker { font-family: 'Stasiun Display', Georgia, serif; color: var(--ink); font-weight: bold; font-size: 19px; letter-spacing: 2px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; text-shadow: var(--engrave); }
+#dialog-speaker { font-family: 'Stasiun Display', Georgia, serif; color: var(--ink); font-weight: 900; font-size: 19px; letter-spacing: 2px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; text-shadow: var(--engrave); -webkit-text-stroke: .5px var(--ink); paint-order: stroke fill; }
 #dialog-text { font-size: 18px; line-height: 1.55; min-height: 52px; color: var(--ink); }
 /* Strip ingatan Ratna v3: fakta yang ia ketahui soal progres pemain — hanya
    muncul saat Ratna yang bicara, ikut tersembunyi saat dialog diciutkan. */
@@ -148,8 +157,8 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #dialog-tag {
   position: absolute; top: 10px; right: 48px; z-index: 7;
   font-size: 12px; color: var(--red); background: var(--paper-deep);
-  border: 1px solid var(--ink); border-radius: 3px; letter-spacing: 1px;
-  padding: 2px 9px; pointer-events: none; white-space: nowrap; font-weight: bold;
+  border: 2px solid var(--ink); border-radius: 3px; letter-spacing: 1px;
+  padding: 2px 9px; pointer-events: none; white-space: nowrap; font-weight: 900; -webkit-text-stroke: .4px var(--red); paint-order: stroke fill;
 }
 /* Tombol ciutkan narasi di pojok dialog — portrait: narasi bisa diciutkan jadi strip tipis */
 #dialog-min {
@@ -173,23 +182,24 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   background-image:
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
-  border-top: 2px solid var(--ink);
+  border-top: 3px solid var(--ink);
   box-shadow: inset 0 3px 0 rgba(179,64,46,.55), 0 -4px 16px rgba(0,0,0,.45);
   z-index: 4;
 }
 #inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
-#inv-label { font-family: 'Stasiun Display', Georgia, serif; font-size: 19px; color: var(--ink); letter-spacing: 4px; font-weight: bold; text-transform: uppercase; text-shadow: var(--engrave); }
+#inv-label { font-family: 'Stasiun Display', Georgia, serif; font-size: 19px; color: var(--ink); letter-spacing: 4px; font-weight: 900; text-transform: uppercase; text-shadow: var(--engrave); -webkit-text-stroke: .5px var(--ink); paint-order: stroke fill; }
 #inv-hint { font-size: 11px; color: var(--ink-mute); line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
   position: relative;
   flex: 1 1 0; min-width: 52px; max-width: 78px; height: 78px;
-  border: 1.5px solid var(--ink); border-radius: 3px;
+  border: 2px solid var(--ink); border-radius: 4px;
   background: var(--paper-light); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px;
+  box-shadow: 0 2px 0 rgba(34,48,79,.3);
 }
 .inv-slot:hover { border-color: var(--red); }
-.inv-slot.selected { border: 2px solid var(--red); box-shadow: 0 0 10px rgba(179,64,46,.35); background: #fff8e2; }
+.inv-slot.selected { border: 3px solid var(--red); box-shadow: 0 0 10px rgba(179,64,46,.35); background: #fff8e2; }
 .inv-slot.empty { background: var(--paper-dim); border: 1px dashed #8a94a8; cursor: default; }
 .inv-slot.empty:hover { border-color: #8a94a8; }
 .inv-slot canvas { width: 40px; height: 40px; }
@@ -197,7 +207,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 .inv-slot .inv-name.dim { color: #8a94a8; font-style: italic; }
 .slot-num {
   position: absolute; top: 2px; left: 5px; font-size: 12px; color: var(--red);
-  font-weight: bold; line-height: 1; pointer-events: none; text-shadow: var(--engrave-red);
+  font-weight: 900; line-height: 1; pointer-events: none; text-shadow: var(--engrave-red); -webkit-text-stroke: .4px var(--red); paint-order: stroke fill;
 }
 
 .hidden { display: none !important; }
@@ -214,14 +224,14 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   background-image:
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
-  border: 2px solid var(--ink);
+  border: 3px solid var(--ink);
   border-radius: 4px; padding: 24px 26px; box-shadow: 0 10px 50px #000;
 }
 #modal-title, #journal-title, #finale-title, #victory-title {
   font-family: 'Stasiun Display', Georgia, serif;
-  font-size: 27px; color: var(--ink); letter-spacing: 3px; font-weight: bold;
+  font-size: 27px; color: var(--ink); letter-spacing: 3px; font-weight: 900;
   margin-bottom: 12px; text-align: center; text-transform: uppercase;
-  border-bottom: 1px solid var(--red); padding-bottom: 10px; text-shadow: var(--engrave);
+  border-bottom: 1px solid var(--red); padding-bottom: 10px; text-shadow: var(--engrave); -webkit-text-stroke: .5px var(--ink); paint-order: stroke fill;
 }
 #modal-title::before, #journal-title::before, #finale-title::before {
   content: ""; display: inline-block; width: 12px; height: 12px;
@@ -234,12 +244,12 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #journal-body { max-height: 300px; overflow-y: auto; }
 #journal-body .j-entry { border-left: 3px solid var(--red); padding: 6px 10px; margin-bottom: 10px;
   background: rgba(179,64,46,.06); }
-#journal-body .j-entry b { color: var(--red); font-family: 'Stasiun Display', Georgia, serif; letter-spacing: 0.5px; }
+#journal-body .j-entry b { color: var(--red); font-family: 'Stasiun Display', Georgia, serif; letter-spacing: 0.5px; font-weight: 900; -webkit-text-stroke: .4px currentColor; paint-order: stroke fill; }
 #journal-body .j-entry .j-time { color: var(--red); font-size: 13px; font-style: italic; font-weight: bold; }
 /* Tombol aksi utama ala tombol MAKE: navy penuh, teks krem serif kapital. */
 #journal-close, #finale-btn, #victory-restart, #modal-actions button {
   background: var(--ink); color: var(--paper-light); border: 2px solid var(--ink);
-  letter-spacing: 2px; text-transform: uppercase; font-weight: bold;
+  letter-spacing: 2px; text-transform: uppercase; font-weight: 900; -webkit-text-stroke: .4px currentColor; paint-order: stroke fill;
 }
 #journal-close:hover, #finale-btn:hover, #victory-restart:hover, #modal-actions button:hover {
   background: var(--red); border-color: var(--red); color: var(--paper-light);
@@ -281,10 +291,13 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   #topbtns button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
   .kbd { display: none; }
   #hud { gap: 6px; }
-  .hud-chip { font-size: 11px; padding: 2px 8px; }
-  #hud-clock { font-size: 13px; }
+  .hud-chip { padding: 2px 8px; gap: 6px; }
+  .hc-title { font-size: 12px; }
+  .hc-sub { font-size: 9px; }
+  .hc-ico { font-size: 12px; }
+  #hud-clock .hc-title { font-size: 13px; }
   #hud-inv { display: none; }
-  #scene-label { top: 96px; font-size: 14px; }
+  #scene-label { top: 106px; font-size: 14px; }
   /* Dialog portrait: potret lebih kecil, tag scene disembunyikan (sempit),
      font diperbesar (teks 15px, pembicara 14px, "klik atau tekan Spasi" 12px),
      tombol ▾ 36px, padding kanan 48px supaya teks tidak ke bawah tombol ▾. */
@@ -307,10 +320,10 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 .dial .dial-num {
   width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%;
   background: var(--paper-light);
-  color: var(--red); font-family: 'Stasiun Display', Georgia, serif; font-size: 38px; font-weight: bold;
-  display: flex; align-items: center; justify-content: center; text-shadow: var(--engrave-red);
+  color: var(--red); font-family: 'Stasiun Display', Georgia, serif; font-size: 38px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; text-shadow: var(--engrave-red); -webkit-text-stroke: .5px var(--red); paint-order: stroke fill;
 }
 .modal-note { text-align: center; color: var(--ink-mute); font-style: italic; font-size: 14px; margin-top: 8px; }
 .lever-row { display: flex; gap: 26px; justify-content: center; margin: 14px 0; }
 .lever-btn { text-align: center; }
-.lever-btn .lever-pos { font-size: 14px; color: var(--red); margin-top: 4px; font-weight: bold; text-shadow: var(--engrave-red); }
+.lever-btn .lever-pos { font-size: 14px; color: var(--red); margin-top: 4px; font-weight: 900; text-shadow: var(--engrave-red); -webkit-text-stroke: .4px var(--red); paint-order: stroke fill; }
