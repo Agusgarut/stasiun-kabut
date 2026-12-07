@@ -262,9 +262,9 @@ function currentObjective() {
   return t('obj' + (i < 0 ? 7 : i));
 }
 function renderHUD() {
-  $('hud-clock').textContent = '🕐 ' + fmtClock() + ' · ' + minutesLeft() + ' ' + t('minLeft');
-  $('hud-steps').textContent = '✓ ' + stepsDone() + '/8 ' + t('stepsWord');
-  $('hud-inv').textContent = '🎒 ' + state.inv.length + '/6';
+  $('hud-clock').innerHTML = '🕐 <b class="hud-num">' + fmtClock() + '</b> · <b class="hud-num">' + minutesLeft() + '</b> ' + t('minLeft');
+  $('hud-steps').innerHTML = '✓ <b class="hud-num">' + stepsDone() + '/8</b> ' + t('stepsWord');
+  $('hud-inv').innerHTML = '🎒 <b class="hud-num">' + state.inv.length + '/6</b>';
   $('hud-obj').textContent = '🎯 ' + currentObjective();
   $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + ' · ' + fmtClock() + '</span>';
 }
@@ -575,7 +575,7 @@ function addJournal(title, text) {
 }
 function renderJournal() {
   const body = $('journal-body');
-  $('journal-title').textContent = t('journalTitle') + ' · ' + stepsDone() + '/8';
+  $('journal-title').innerHTML = t('journalTitle') + ' · <b class="hud-num">' + stepsDone() + '/8</b>';
   if (!state.journal.length) { body.innerHTML = '<p>' + t('journalEmpty') + '</p>'; return; }
   body.innerHTML = state.journal.map(j =>
     '<div class="j-entry"><b>' + j.title + '</b> <span class="j-time">' + (j.time || '') + '</span><br>' + j.text + '</div>').join('');

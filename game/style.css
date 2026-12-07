@@ -35,6 +35,9 @@ body {
   --ink-mute: #55648a;
   --red: #b3402e;
   --red-dark: #9a2f1e;
+  /* Bayangan ukiran halus: tinta terasa tertekan ke kertas, bukan mengambang. */
+  --engrave: 0 1px 0 rgba(251,244,222,.55), 0 2px 3px rgba(34,48,79,.22);
+  --engrave-red: 0 1px 0 rgba(251,244,222,.5), 0 2px 3px rgba(154,47,30,.30);
 }
 .paper-tex {
   background-color: var(--paper);
@@ -47,8 +50,8 @@ body {
    kapital navy, jam merah besar, garis bawah navy + garis merah tipis. */
 #topbar {
   position: absolute; top: 0; left: 0; right: 0;
-  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
-  padding: 8px 14px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  padding: 6px 14px 7px;
   background-color: var(--paper);
   background-image:
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
@@ -63,27 +66,30 @@ body {
 #hud { display: flex; gap: 8px; align-items: center; pointer-events: none; }
 .hud-chip {
   background: var(--paper-deep); border: 1.5px solid var(--ink); border-radius: 3px;
-  color: var(--ink); font-size: 12px; letter-spacing: 0.5px; padding: 3px 10px;
+  color: var(--ink); font-size: 13px; letter-spacing: 0.5px; padding: 2px 10px;
   white-space: nowrap;
 }
-#hud-clock { color: var(--red); font-weight: bold; font-size: 13px; }
+/* Angka HUD merah tebal: jam, hitungan langkah, isi tas — dibungkus <b class="hud-num"> di JS. */
+.hud-num { color: var(--red); font-weight: bold; text-shadow: var(--engrave-red); }
+#hud-clock { color: var(--red); font-weight: bold; font-size: 16px; letter-spacing: 1px;
+  border-color: var(--red); background: #f6e3c8; text-shadow: var(--engrave-red); }
 #hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-style: italic; }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
-#title { font-family: 'Stasiun Display', Georgia, serif; font-size: 19px; letter-spacing: 3px; font-weight: bold; color: var(--ink); }
+#title { font-family: 'Stasiun Display', Georgia, serif; font-size: 26px; letter-spacing: 4px; font-weight: bold; color: var(--ink); text-shadow: var(--engrave); }
 /* Cap stempel merah ala "THE ALMANAC" — kotak merah berhuruf S (Stasiun). */
 #title::before {
-  content: "S"; display: inline-block; width: 16px; height: 16px;
-  background: var(--red); color: var(--paper-light); font-size: 11px;
-  line-height: 16px; text-align: center; letter-spacing: 0; margin-right: 9px;
-  vertical-align: 1px; border-radius: 2px;
+  content: "S"; display: inline-block; width: 22px; height: 22px;
+  background: var(--red); color: var(--paper-light); font-size: 15px;
+  line-height: 22px; text-align: center; letter-spacing: 0; margin-right: 10px;
+  vertical-align: 2px; border-radius: 2px;
 }
-#title span { font-size: 13px; letter-spacing: 1px; color: var(--red); font-weight: bold; }
-#goal { font-size: 12px; letter-spacing: 0.5px; color: var(--ink); font-style: italic; }
+#title span { font-size: 16px; letter-spacing: 2px; color: var(--red); font-weight: bold; text-shadow: var(--engrave-red); }
+#goal { font-size: 13px; letter-spacing: 0.5px; color: var(--ink); font-style: italic; }
 #topbtns { display: flex; gap: 8px; pointer-events: auto; }
 /* Tombol menu: perkamen + border tinta navy; hover jadi navy + teks krem. */
 button {
   font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
-  font-size: 14px; cursor: pointer;
+  font-size: 15px; cursor: pointer;
   background: var(--paper-light); color: var(--ink);
   border: 1.5px solid var(--ink); border-radius: 3px; padding: 7px 12px;
 }
@@ -94,11 +100,12 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 
 /* Label scene: tag perkamen seperti "BRINEHOUND 5 m — ABOUT TO STRIKE". */
 #scene-label {
-  position: absolute; top: 88px; left: 14px;
-  font-size: 15px; font-style: italic; color: var(--ink);
+  position: absolute; top: 92px; left: 14px;
+  font-family: 'Stasiun Display', Georgia, serif;
+  font-size: 17px; font-style: italic; letter-spacing: 1px; color: var(--ink);
   background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
-  padding: 3px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.45);
-  pointer-events: none;
+  padding: 4px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  pointer-events: none; text-shadow: var(--engrave);
 }
 /* Label scene disembunyikan selama dialog terbuka — tag di dialog yang memikul
    nama scene (perbaikan tabrakan label di portrait) */
@@ -106,8 +113,8 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #hotspot-tip {
   position: absolute; display: none; pointer-events: none;
   background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px;
-  color: var(--ink); font-size: 14px; padding: 4px 12px; z-index: 5;
-  box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  color: var(--ink); font-size: 15px; font-weight: bold; letter-spacing: 0.5px; padding: 5px 13px; z-index: 5;
+  box-shadow: 0 4px 14px rgba(0,0,0,.5); text-shadow: var(--engrave);
   transform: translate(-50%, -130%); white-space: nowrap;
 }
 
@@ -126,23 +133,23 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px;
   border: 2px solid var(--ink); border-radius: 50%; background: var(--paper-light); }
 #dialog-main { flex: 1; min-width: 0; }
-#dialog-speaker { font-family: 'Stasiun Display', Georgia, serif; color: var(--ink); font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; }
-#dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: var(--ink); }
+#dialog-speaker { font-family: 'Stasiun Display', Georgia, serif; color: var(--ink); font-weight: bold; font-size: 19px; letter-spacing: 2px; margin-bottom: 5px; padding-right: 110px; text-transform: uppercase; text-shadow: var(--engrave); }
+#dialog-text { font-size: 18px; line-height: 1.55; min-height: 52px; color: var(--ink); }
 /* Strip ingatan Ratna v3: fakta yang ia ketahui soal progres pemain — hanya
    muncul saat Ratna yang bicara, ikut tersembunyi saat dialog diciutkan. */
-#dialog-memory { margin-top: 8px; font-size: 11px; color: var(--ink); line-height: 1.6; }
+#dialog-memory { margin-top: 8px; font-size: 12px; color: var(--ink); line-height: 1.6; }
 #dialog-memory .mem-label { color: var(--ink-mute); font-style: italic; margin-right: 4px; }
 #dialog-memory .mem-chip {
   display: inline-block; border: 1px solid var(--ink); border-radius: 3px;
-  color: var(--red); padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap;
-  background: rgba(179,64,46,.06); font-weight: bold;
+  color: var(--red); padding: 2px 9px; margin: 1px 3px 1px 0; white-space: nowrap;
+  background: rgba(179,64,46,.06); font-weight: bold; text-shadow: var(--engrave-red);
 }
 #dialog-next { text-align: right; font-size: 12px; color: var(--ink-mute); font-style: italic; }
 #dialog-tag {
   position: absolute; top: 10px; right: 48px; z-index: 7;
-  font-size: 11px; color: var(--red); background: var(--paper-deep);
+  font-size: 12px; color: var(--red); background: var(--paper-deep);
   border: 1px solid var(--ink); border-radius: 3px; letter-spacing: 1px;
-  padding: 1px 8px; pointer-events: none; white-space: nowrap; font-weight: bold;
+  padding: 2px 9px; pointer-events: none; white-space: nowrap; font-weight: bold;
 }
 /* Tombol ciutkan narasi di pojok dialog — portrait: narasi bisa diciutkan jadi strip tipis */
 #dialog-min {
@@ -171,7 +178,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   z-index: 4;
 }
 #inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
-#inv-label { font-family: 'Stasiun Display', Georgia, serif; font-size: 15px; color: var(--ink); letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+#inv-label { font-family: 'Stasiun Display', Georgia, serif; font-size: 19px; color: var(--ink); letter-spacing: 4px; font-weight: bold; text-transform: uppercase; text-shadow: var(--engrave); }
 #inv-hint { font-size: 11px; color: var(--ink-mute); line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
@@ -186,11 +193,11 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 .inv-slot.empty { background: var(--paper-dim); border: 1px dashed #8a94a8; cursor: default; }
 .inv-slot.empty:hover { border-color: #8a94a8; }
 .inv-slot canvas { width: 40px; height: 40px; }
-.inv-slot .inv-name { font-size: 11px; color: var(--ink); text-align: center; line-height: 1.15; }
+.inv-slot .inv-name { font-size: 12px; color: var(--ink); text-align: center; line-height: 1.15; }
 .inv-slot .inv-name.dim { color: #8a94a8; font-style: italic; }
 .slot-num {
-  position: absolute; top: 2px; left: 5px; font-size: 10px; color: var(--red);
-  font-weight: bold; line-height: 1; pointer-events: none;
+  position: absolute; top: 2px; left: 5px; font-size: 12px; color: var(--red);
+  font-weight: bold; line-height: 1; pointer-events: none; text-shadow: var(--engrave-red);
 }
 
 .hidden { display: none !important; }
@@ -212,23 +219,23 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 }
 #modal-title, #journal-title, #finale-title, #victory-title {
   font-family: 'Stasiun Display', Georgia, serif;
-  font-size: 21px; color: var(--ink); letter-spacing: 2px; font-weight: bold;
+  font-size: 27px; color: var(--ink); letter-spacing: 3px; font-weight: bold;
   margin-bottom: 12px; text-align: center; text-transform: uppercase;
-  border-bottom: 1px solid var(--red); padding-bottom: 10px;
+  border-bottom: 1px solid var(--red); padding-bottom: 10px; text-shadow: var(--engrave);
 }
 #modal-title::before, #journal-title::before, #finale-title::before {
   content: ""; display: inline-block; width: 12px; height: 12px;
   background: var(--red); margin-right: 10px; border-radius: 2px;
 }
 #modal-body, #journal-body, #finale-text, #victory-text {
-  font-size: 16px; line-height: 1.6; color: var(--ink);
+  font-size: 17px; line-height: 1.6; color: var(--ink);
 }
 #modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 #journal-body { max-height: 300px; overflow-y: auto; }
 #journal-body .j-entry { border-left: 3px solid var(--red); padding: 6px 10px; margin-bottom: 10px;
   background: rgba(179,64,46,.06); }
-#journal-body .j-entry b { color: var(--red); }
-#journal-body .j-entry .j-time { color: var(--ink-mute); font-size: 12px; font-style: italic; }
+#journal-body .j-entry b { color: var(--red); font-family: 'Stasiun Display', Georgia, serif; letter-spacing: 0.5px; }
+#journal-body .j-entry .j-time { color: var(--red); font-size: 13px; font-style: italic; font-weight: bold; }
 /* Tombol aksi utama ala tombol MAKE: navy penuh, teks krem serif kapital. */
 #journal-close, #finale-btn, #victory-restart, #modal-actions button {
   background: var(--ink); color: var(--paper-light); border: 2px solid var(--ink);
@@ -239,12 +246,12 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 }
 #journal-close { margin-top: 14px; display: block; margin-left: auto; margin-right: auto; }
 #finale-btn, #victory-restart { margin-top: 18px; display: block; margin-left: auto; margin-right: auto;
-  font-size: 17px; padding: 10px 22px; }
+  font-size: 19px; padding: 11px 24px; }
 /* Finale: banner di atas kereta yang tiba supaya lokomotif + sorot tetap terlihat */
 #finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 240px; }
 #finale-box { width: min(680px, 90%); }
 #victory-sub { text-align: center; margin-top: 10px; color: var(--ink-mute); font-style: italic; }
-#victory-title { font-size: 30px; }
+#victory-title { font-size: 38px; }
 
 /* Penanda hotspot berdenyut di atas canvas (dipakai mode screenshot) */
 .hotspot-dot {
@@ -275,15 +282,16 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   .kbd { display: none; }
   #hud { gap: 6px; }
   .hud-chip { font-size: 11px; padding: 2px 8px; }
+  #hud-clock { font-size: 13px; }
   #hud-inv { display: none; }
-  #scene-label { top: 92px; font-size: 13px; }
+  #scene-label { top: 96px; font-size: 14px; }
   /* Dialog portrait: potret lebih kecil, tag scene disembunyikan (sempit),
      font diperbesar (teks 15px, pembicara 14px, "klik atau tekan Spasi" 12px),
      tombol ▾ 36px, padding kanan 48px supaya teks tidak ke bawah tombol ▾. */
   #dialog-portrait { width: 52px; height: 52px; }
   #dialog-tag { display: none; }
-  #dialog-text { font-size: 15px; line-height: 1.55; min-height: 0; }
-  #dialog-speaker { font-size: 14px; padding-right: 0; }
+  #dialog-text { font-size: 16px; line-height: 1.55; min-height: 0; }
+  #dialog-speaker { font-size: 16px; padding-right: 0; }
   #dialog-next { font-size: 12px; }
   #dialog-min { min-height: 36px; padding: 6px 12px; font-size: 16px; }
   #inv-items { gap: 6px; }
@@ -299,10 +307,10 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 .dial .dial-num {
   width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%;
   background: var(--paper-light);
-  color: var(--red); font-family: 'Stasiun Display', Georgia, serif; font-size: 32px; font-weight: bold;
-  display: flex; align-items: center; justify-content: center;
+  color: var(--red); font-family: 'Stasiun Display', Georgia, serif; font-size: 38px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center; text-shadow: var(--engrave-red);
 }
 .modal-note { text-align: center; color: var(--ink-mute); font-style: italic; font-size: 14px; margin-top: 8px; }
 .lever-row { display: flex; gap: 26px; justify-content: center; margin: 14px 0; }
 .lever-btn { text-align: center; }
-.lever-btn .lever-pos { font-size: 13px; color: var(--red); margin-top: 4px; font-weight: bold; }
+.lever-btn .lever-pos { font-size: 14px; color: var(--red); margin-top: 4px; font-weight: bold; text-shadow: var(--engrave-red); }
