@@ -137,6 +137,7 @@ const state = {
   trainT: 0,                  // progres kereta mendekat 0..1
   trainApproaching: false,    // kereta sedang mendekat di peron
   signalFlash: 0,             // kilat lampu sinyal 1..0 (~1,2 detik) saat berubah hijau
+  signalWash: 0,              // bias hijau ke seluruh scene 0..1 (menyala ~1,5 detik saat sinyal hijau)
   suitcaseAnim: 0,            // animasi tutup koper terangkat 1..0 (~0,8 detik)
   drawerAnim: 0,              // animasi kertas laci meluncur masuk 1..0 (~0,8 detik)
   fade: 0, fadeDir: 0, fadeTarget: null,
@@ -802,7 +803,9 @@ function arriveTrain() {
   $('finale-text').textContent = t('finaleText');
   $('finale-title').textContent = t('finaleTitle');
   $('finale-btn').textContent = t('finaleBtn');
-  $('finale').classList.remove('hidden');
+  // kereta + uap jadi tontonan dulu ~0,9 detik sebelum banner muncul —
+  // kedatangan dramatis, bukan sekadar pop-up
+  setTimeout(() => $('finale').classList.remove('hidden'), 900);
 }
 function examineSchedule() {
   sfx.click();
@@ -911,7 +914,8 @@ $('victory-restart').addEventListener('click', () => location.reload());
 const fogBlobs = [];
 for (let i = 0; i < 26; i++) fogBlobs.push({ x: rand(0, W), y: rand(0, H), rx: rand(120, 320), ry: rand(28, 70), v: rand(6, 22), a: rand(0.05, 0.14) });
 const rain = [];
-for (let i = 0; i < 90; i++) rain.push({ x: rand(0, W), y: rand(0, H), l: rand(10, 22), v: rand(420, 700) });
+for (let i = 0; i < 90; i++) rain.push({ x: rand(0, W), y: rand(0, H), l: rand(10, 22), v: rand(420, 700), g: rand(430, 700) });
+const ripples = []; // riak air di lantai peron: cincin yang mengembang + memudar
 function drawFog(dt) {
   // flat vector: kabut sebagai elips datar navy muda, tetap bergerak pelan
   fogBlobs.forEach(b => {
@@ -929,9 +933,27 @@ function drawRain(dt) {
   ctx.strokeStyle = 'rgba(180,195,235,0.28)'; ctx.lineWidth = 1.2;
   rain.forEach(r => {
     r.y += r.v * dt; r.x -= r.v * dt * wind;
-    if (r.y > H) { r.y = -20; r.x = rand(0, W + 100); }
+    if (r.y >= r.g) {
+      // tetes menyentuh lantai/genangan -> riak melingkar kecil (~0,7 detik)
+      if (ripples.length < 36) ripples.push({ x: r.x, y: r.g + rand(0, 10), r: 2, maxR: rand(9, 17), a: 0.28, life: 0 });
+      r.y = -20; r.x = rand(0, W + 100);
+      r.g = Math.random() < 0.3 ? rand(610, 675) : rand(430, 700);
+    }
     line(r.x, r.y, r.x - r.l * wind, r.y + r.l); ctx.stroke();
   });
+  // riak air: cincin elips pipih (perspektif lantai) yang mengembang + memudar
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i];
+    rp.life += dt; rp.r += dt * 24;
+    const k = rp.life / 0.7;
+    if (k >= 1) { ripples.splice(i, 1); continue; }
+    ctx.save();
+    ctx.translate(rp.x, rp.y); ctx.scale(1, 0.35);
+    ctx.strokeStyle = 'rgba(190,205,240,' + (0.28 * (1 - k)).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, rp.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
 }
 const mistBands = [];
 for (let i = 0; i < 6; i++) mistBands.push({ x: rand(-200, W), y: rand(540, 690), w: rand(320, 580), h: rand(26, 60), v: rand(10, 26), a: rand(0.05, 0.11) });
@@ -1299,8 +1321,13 @@ function drawNavDoor(x, y, arrow, label) {
 }
 
 /* ---------------- Kereta mendekat ---------------- */
-function drawTrain(t) {
-  // flat vector: lokomotif siluet navy datar + kontur tipis emas, jendela emas
+/* Kepulan uap lokomotif: gumpalan putih tipis yang naik, mengembang, memudar
+   (~1,5 detik), tertiup angin ke kiri — muncul selama kereta mendekat dan
+   sesaat setelah tiba. */
+const steam = [];
+let steamAcc = 0;
+function drawTrain(t, dt) {
+  // flat vector: lokomotif uap siluet navy datar + kontur tipis emas, jendela emas
   // t: 0 = jauh di kabut (kecil, redup) ... 1 = tiba di peron (besar, terang)
   const s = 0.22 + 0.78 * t;                  // skala lokomotif
   const cx = 640, cy = 400 - 60 * t;           // dari titik lenyap rel menuju tengah peron
@@ -1313,13 +1340,13 @@ function drawTrain(t) {
   hg.addColorStop(0.4, 'rgba(247,195,111,' + (0.4 * pulse * alpha) + ')');
   hg.addColorStop(1, 'rgba(247,195,111,0)');
   ctx.fillStyle = hg; ell(cx, cy, 150 * s + 40, 150 * s + 40); ctx.fill();
-  // dua berkas cahaya kuning ke arah rel
-  ctx.save(); ctx.globalAlpha = 0.30 * alpha;
+  // dua berkas cahaya kuning menembus kabut ke arah rel (lebih terang + panjang)
+  ctx.save(); ctx.globalAlpha = 0.45 * alpha;
   ctx.fillStyle = 'rgba(247,195,111,0.55)';
   ctx.beginPath();
-  ctx.moveTo(cx - 42 * s, cy + 8 * s); ctx.lineTo(cx - 120 * s, cy + 150 * s); ctx.lineTo(cx + 20 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
+  ctx.moveTo(cx - 42 * s, cy + 8 * s); ctx.lineTo(cx - 130 * s, cy + 190 * s); ctx.lineTo(cx + 20 * s, cy + 190 * s); ctx.closePath(); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(cx + 42 * s, cy + 8 * s); ctx.lineTo(cx - 20 * s, cy + 150 * s); ctx.lineTo(cx + 120 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
+  ctx.moveTo(cx + 42 * s, cy + 8 * s); ctx.lineTo(cx - 20 * s, cy + 190 * s); ctx.lineTo(cx + 130 * s, cy + 190 * s); ctx.closePath(); ctx.fill();
   ctx.restore();
   // bayangan kontak lembut di bawah lokomotif (referensi)
   contactShadow(cx, cy + h / 2 + 8 * s, w * 1.15, 0.4 * alpha);
@@ -1329,10 +1356,45 @@ function drawTrain(t) {
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2; rr(cx - w / 2, cy - h / 2, w, h, 12 * s); ctx.stroke();
   ctx.fillStyle = PAL.gold;
   for (let i = 0; i < 4; i++) ctx.fillRect(cx - w / 2 + 22 * s + i * 70 * s, cy - h / 2 + 19.5 * s, 40 * s, 26 * s);
+  // halo di tiap lampu depan (sorot kuning yang menembus kabut)
+  [-42, 42].forEach(dx => {
+    const hl = ctx.createRadialGradient(cx + dx * s, cy, 2, cx + dx * s, cy, 34 * s);
+    hl.addColorStop(0, 'rgba(255,248,208,0.8)');
+    hl.addColorStop(1, 'rgba(255,248,208,0)');
+    ctx.fillStyle = hl; ell(cx + dx * s, cy, 34 * s, 34 * s); ctx.fill();
+  });
   ctx.fillStyle = '#fff8d0';
   ell(cx - 42 * s, cy, 14 * s, 14 * s); ctx.fill();
   ell(cx + 42 * s, cy, 14 * s, 14 * s); ctx.fill();
+  // cerobong uap di atap (lokomotif uap): batang gelap + tutup, kontur emas
+  const chX = cx - 70 * s, chTop = cy - h / 2 - 24 * s;
+  ctx.fillStyle = '#1c2233'; ctx.fillRect(chX - 9 * s, chTop, 18 * s, 24 * s);
+  ctx.fillStyle = '#1c2233'; rr(chX - 13 * s, chTop - 6 * s, 26 * s, 8 * s, 3); ctx.fill();
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.5; rr(chX - 13 * s, chTop - 6 * s, 26 * s, 8 * s, 3); ctx.stroke();
   ctx.restore();
+  // kepulan uap dari cerobong: muncul berkala selama mendekat, lebih jarang setelah tiba
+  if (dt) {
+    steamAcc += dt;
+    const rate = state.trainApproaching ? 0.10 : 0.3;
+    while (steamAcc >= rate) {
+      steamAcc -= rate;
+      if (steam.length < 24) steam.push({
+        x: chX + rand(-6, 6) * s, y: chTop - 4 * s,
+        r: (4 + rand(0, 3)) * s, maxR: (18 + rand(0, 12)) * s,
+        vx: -14 - rand(0, 10), vy: -34 - rand(0, 20), life: 0,
+      });
+    }
+    steam.forEach(p => { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += (p.maxR - p.r) * dt * 1.8; });
+    for (let i = steam.length - 1; i >= 0; i--) if (steam[i].life > 1.8) steam.splice(i, 1);
+  }
+  steam.forEach(p => {
+    const k = Math.max(0, 1 - p.life / 1.8);
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    g.addColorStop(0, 'rgba(235,240,250,' + (0.42 * k * alpha).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(235,240,250,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  });
 }
 
 /* ---------------- Scene: Peron ---------------- */
@@ -1383,18 +1445,50 @@ function drawPlatform(dt) {
   contactShadow(975, 516, 210, 0.5);   // gerobak bagasi
   contactShadow(985, 388, 190, 0.35);  // bangku peron
   lightPool(625, 495, 190, 0.22);       // kolam cahaya hangat di sekitar tuas
-  // rel menghilang ke kabut
-  ctx.strokeStyle = '#9aa3b5'; ctx.lineWidth = 6;
-  line(430, 720, 600, 430); ctx.stroke();
-  line(850, 720, 680, 430); ctx.stroke();
-  ctx.strokeStyle = '#3a2c1a'; ctx.lineWidth = 5;
-  for (let i = 0; i < 7; i++) {
-    const p = i / 7, y = 720 - p * 290, x1 = 430 + p * 170, x2 = 850 - p * 170;
-    line(x1, y, x2, y); ctx.stroke();
+  // rel + bantalan kayu berperspektif, menghilang ke kabut gulita di ujung bawah
+  // bantalan kayu: balok cokelat yang menyempit + menipis ke titik lenyap
+  for (let i = 0; i < 9; i++) {
+    const p = i / 8, y = 720 - p * 290;
+    const sw = 420 - p * 340, sh = 14 - p * 10;
+    ctx.fillStyle = i % 2 ? '#33261a' : '#3a2c1a';
+    rr(640 - sw / 2, y - sh / 2, sw, sh, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5;
+    rr(640 - sw / 2, y - sh / 2, sw, sh, 3); ctx.stroke();
   }
+  // rel baja: dasar gelap + kilau logam tipis di tepi atas (terkena cahaya lampu sinyal)
+  const railSig = state.flags.signalGreen ? '120,255,150' : '255,90,80';
+  [[430, 720, 600, 430], [850, 720, 680, 430]].forEach(r => {
+    ctx.strokeStyle = '#5d6678'; ctx.lineWidth = 7;
+    line(r[0], r[1], r[2], r[3]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(215,222,234,0.85)'; ctx.lineWidth = 2;
+    line(r[0] - 2, r[1] - 2, r[2] - 2, r[3] - 2); ctx.stroke();
+  });
+  // kilau warna lampu sinyal di rel dekat titik lenyap
+  const vg = ctx.createRadialGradient(640, 430, 4, 640, 430, 130);
+  vg.addColorStop(0, 'rgba(' + railSig + ',0.20)');
+  vg.addColorStop(1, 'rgba(' + railSig + ',0)');
+  ctx.fillStyle = vg; ell(640, 430, 130, 130); ctx.fill();
+  // kabut gulita di ujung bawah layar: rel + lantai memudar ke gelap
+  const fogB = ctx.createLinearGradient(0, 600, 0, 720);
+  fogB.addColorStop(0, 'rgba(16,30,39,0)');
+  fogB.addColorStop(1, 'rgba(16,30,39,0.85)');
+  ctx.fillStyle = fogB; ctx.fillRect(0, 600, W, 120);
+  // genangan air di antara rel: permukaan basah yang memantulkan cahaya sinyal
+  ctx.save();
+  ctx.translate(640, 652); ctx.scale(1, 0.14);
+  const pud = ctx.createRadialGradient(0, 0, 4, 0, 0, 230);
+  pud.addColorStop(0, 'rgba(8,12,22,0.55)');
+  pud.addColorStop(0.6, 'rgba(8,12,22,0.35)');
+  pud.addColorStop(1, 'rgba(8,12,22,0)');
+  ctx.fillStyle = pud; ctx.beginPath(); ctx.arc(0, 0, 230, 0, Math.PI * 2); ctx.fill();
+  const ref = ctx.createRadialGradient(0, 0, 2, 0, 0, 110);
+  ref.addColorStop(0, 'rgba(' + railSig + ',0.24)');
+  ref.addColorStop(1, 'rgba(' + railSig + ',0)');
+  ctx.fillStyle = ref; ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
   // kereta mendekat dari kabut / tiba di peron (digambar lebih dulu agar tiang & tuas tetap di depan)
   if (state.trainApproaching || state.flags.trainArrived) {
-    drawTrain(state.flags.trainArrived ? 1 : state.trainT);
+    drawTrain(state.flags.trainArrived ? 1 : state.trainT, dt);
   }
   // papan jadwal
   ctx.fillStyle = '#1d2733'; rr(180, 150, 140, 180, 6); ctx.fill();
@@ -1462,6 +1556,21 @@ function drawPlatform(dt) {
   ctx.fillStyle = '#1c1c34'; ell(910, 500, 14, 14); ctx.fill(); ell(1040, 500, 14, 14); ctx.fill();
   ctx.fillStyle = '#4a3421'; rr(920, 380, 60, 22, 4); ctx.fill();
   drawNavDoor(10, 300, '←', 'TUNGGU');
+  // bias cahaya hijau lembut ke seluruh scene saat sinyal hijau (transisi
+  // ~1,5 detik): dinding + lantai ikut disinari, bukan hanya lampunya
+  const w = state.signalWash;
+  if (w > 0) {
+    const wash = ctx.createRadialGradient(640, 96, 60, 640, 96, 820);
+    wash.addColorStop(0, 'rgba(90,255,130,' + (0.17 * w).toFixed(3) + ')');
+    wash.addColorStop(0.45, 'rgba(90,255,130,' + (0.08 * w).toFixed(3) + ')');
+    wash.addColorStop(1, 'rgba(90,255,130,0)');
+    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+    // kolam hijau di lantai peron (pantulan lampu di batu basah)
+    const gp = ctx.createRadialGradient(640, 620, 10, 640, 620, 320);
+    gp.addColorStop(0, 'rgba(90,255,130,' + (0.12 * w).toFixed(3) + ')');
+    gp.addColorStop(1, 'rgba(90,255,130,0)');
+    ctx.fillStyle = gp; ell(640, 620, 320, 90); ctx.fill();
+  }
   drawRain(dt);
   drawMist(dt); // kabut tipis bergerak di bawah layar peron
 }
@@ -1572,6 +1681,9 @@ function frame(ts) {
   }
   // peluruhan animasi interaksi (kilat sinyal, tutup koper, kertas laci, glow ketuk)
   if (state.signalFlash > 0) state.signalFlash = Math.max(0, state.signalFlash - dt / 1.2);
+  // transisi wash hijau: menyala perlahan ~1,5 detik saat sinyal hijau
+  const washTarget = state.flags.signalGreen ? 1 : 0;
+  state.signalWash = clamp(state.signalWash + (washTarget ? dt / 1.5 : -dt / 1.5), 0, 1);
   if (state.suitcaseAnim > 0) state.suitcaseAnim = Math.max(0, state.suitcaseAnim - dt / 0.8);
   if (state.drawerAnim > 0) state.drawerAnim = Math.max(0, state.drawerAnim - dt / 0.8);
   if (state.tapGlow > 0) state.tapGlow = Math.max(0, state.tapGlow - dt / 0.7);
