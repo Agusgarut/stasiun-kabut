@@ -11,7 +11,10 @@
   <canvas id="game" width="1280" height="720"></canvas>
 
   <div id="topbar">
-    <div id="title">STASIUN KABUT <span>· Kereta Terakhir · 23:45</span></div>
+    <div id="title-wrap">
+      <div id="title">STASIUN KABUT <span>· Kereta Terakhir · 23:45</span></div>
+      <div id="goal">Tujuan: Nyalakan lampu hijau &amp; naik kereta terakhir</div>
+    </div>
     <div id="topbtns">
       <button id="btn-journal" type="button">📖 Catatan</button>
       <button id="btn-hint" type="button">💡 Petunjuk</button>
@@ -26,15 +29,23 @@
 
   <div id="dialog" class="hidden">
     <button id="dialog-min" type="button" title="Ciutkan / bentangkan narasi">▾</button>
-    <div id="dialog-speaker">Narasi</div>
-    <div id="dialog-text"></div>
-    <div id="dialog-next">▼ klik untuk lanjut</div>
+    <div id="dialog-tag"></div>
+    <div id="dialog-body">
+      <canvas id="dialog-portrait" width="72" height="72"></canvas>
+      <div id="dialog-main">
+        <div id="dialog-speaker">Narasi</div>
+        <div id="dialog-text"></div>
+      </div>
+    </div>
+    <div id="dialog-next">Klik atau tekan Spasi</div>
   </div>
 
   <div id="inventory">
-    <div id="inv-label">Tas</div>
+    <div id="inv-side">
+      <div id="inv-label">Tas</div>
+      <div id="inv-hint">Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa</div>
+    </div>
     <div id="inv-items"></div>
-    <div id="inv-hint">Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa</div>
   </div>
 
   <div id="modal" class="hidden">

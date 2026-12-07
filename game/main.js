@@ -27,13 +27,15 @@ function rr(x, y, w, h, r) { // rounded rect path
 function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
 function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
 
-/* ---------------- Flat vector — palet pelabuhan malam ----------------
-   Gaya: flat vector art malam hari. Langit senja navy tua, dinding bata
-   gelap kecokelatan, cahaya kuning keemasan hangat. Siluet minimalis
-   dengan kontur luar tipis namun tegas. Tanpa gradien lukis. */
+/* ---------------- Flat vector — palet senja pelabuhan (ref: The Lantern Wharf) ----
+   Gaya: flat vector art senja pelabuhan. Langit bergradasi navy gelap ke pita
+   oranye/merah-muda hangat di horizon (SATU-SATUNYA gradien — langit & kaca
+   jendela saja, sesuai referensi), dinding bata cokelat hangat, cahaya kuning
+   keemasan, lantai peron batu bulat biru-abu. Siluet minimalis dengan kontur
+   luar tipis namun tegas. */
 const PAL = {
   sky: '#101728', horizon: '#1c2947', fogFlat: '#2a3a5c',
-  brick0: '#3a2a22', brick1: '#33261f', brick2: '#402e24', mortar: '#241a14',
+  brick0: '#54402e', brick1: '#4a3826', brick2: '#5d4732', mortar: '#2c2016',
   wood: '#2b1d12', woodLine: '#14100a',
   panel: '#131c2e', panelLine: '#2a3550',
   gold: '#F5C542', ink: '#0b1220', cream: '#f2e8d5',
@@ -45,7 +47,8 @@ const T = {
     title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir · 23:45',
     journal: '📖 Catatan', hint: '💡 Petunjuk', soundOn: '🔊 Nyala', soundOff: '🔇 Mati',
     bag: 'Tas', invHint: 'Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa',
-    next: '▼ klik untuk lanjut', close: 'Tutup',
+    next: 'Klik atau tekan Spasi', close: 'Tutup',
+    goal: 'Tujuan: Nyalakan lampu hijau & naik kereta terakhir', emptySlot: 'Kosong',
     scene_waiting: 'Ruang Tunggu — Stasiun Halimun', scene_platform: 'Peron — Rel ke Kabut', scene_office: 'Ruang Kepala Stasiun',
     narrator: 'Narasi', ratna: 'Ratna — Penumpang', stationmaster: 'Catatan Kepala Stasiun', telegraph: 'Mesin Telegraf',
     toPlatform: 'Ke Peron →', toOffice: 'Ruang Kepala Stasiun', toWaiting: '← Ruang Tunggu',
@@ -78,7 +81,8 @@ const T = {
     title: 'MIST STATION', subtitle: 'The Last Train · 23:45',
     journal: '📖 Journal', hint: '💡 Hints', soundOn: '🔊 On', soundOff: '🔇 Off',
     bag: 'Bag', invHint: 'Click an item, then click a place to use it · Right-click an item to inspect it',
-    next: '▼ click to continue', close: 'Close',
+    next: 'Click or press Space', close: 'Close',
+    goal: 'Goal: Light the green signal & board the last train', emptySlot: 'Empty',
     scene_waiting: 'Waiting Room — Halimun Station', scene_platform: 'Platform — Rails into the Fog', scene_office: 'Station Master’s Office',
     narrator: 'Narration', ratna: 'Ratna — Passenger', stationmaster: 'Station Master’s Note', telegraph: 'Telegraph Machine',
     toPlatform: 'To the Platform →', toOffice: 'Station Master’s Office', toWaiting: '← Waiting Room',
@@ -190,17 +194,77 @@ function say(speaker, text) {
   $('dialog').classList.remove('collapsed'); $('dialog-min').textContent = '▾';
   if (!state.dialogOpen) nextDialog();
 }
+function portraitKeyFor(speaker) {
+  if (speaker === t('ratna')) return 'ratna';
+  if (speaker === t('telegraph')) return 'telegraph';
+  if (speaker === t('stationmaster')) return 'stationmaster';
+  if (speaker === t('hintTitle')) return 'hint';
+  return 'narrator';
+}
 function nextDialog() {
   const d = state.dialogQueue.shift();
   const box = $('dialog');
-  if (!d) { state.dialogOpen = false; box.classList.add('hidden'); return; }
+  if (!d) { state.dialogOpen = false; box.classList.add('hidden'); $('stage').classList.remove('dialog-open'); return; }
   state.dialogOpen = true;
   $('dialog-speaker').textContent = d.speaker;
   $('dialog-text').textContent = d.text;
   $('dialog-next').textContent = t('next');
+  $('dialog-tag').textContent = t('scene_' + state.scene);
+  drawPortrait(portraitKeyFor(d.speaker));
   box.classList.remove('hidden');
   box.classList.remove('collapsed'); $('dialog-min').textContent = '▾';
+  // label scene disembunyikan selama dialog terbuka (tag di dialog yang memikul nama scene)
+  $('stage').classList.add('dialog-open');
   sfx.paper();
+}
+/* Potret bundar di kotak dialog (gaya referensi: lingkaran + cincin emas).
+   Digambar dengan kode di canvas 72x72 — Ratna, telegraf, kepala stasiun,
+   petunjuk (bola lampu), narasi/item (lentera). */
+function drawPortrait(pk) {
+  const c = $('dialog-portrait').getContext('2d');
+  c.clearRect(0, 0, 72, 72);
+  c.fillStyle = '#1a2540'; c.beginPath(); c.arc(36, 36, 34, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(36, 36, 33, 0, 7); c.clip();
+  if (pk === 'ratna') {
+    // selendang marun di bahu
+    c.fillStyle = '#8a2f3c';
+    c.beginPath(); c.moveTo(8, 72); c.quadraticCurveTo(36, 44, 64, 72); c.closePath(); c.fill();
+    // wajah + sanggul
+    c.fillStyle = '#e8c39a'; c.beginPath(); c.arc(36, 34, 15, 0, 7); c.fill();
+    c.fillStyle = '#1c1410';
+    c.beginPath(); c.arc(36, 24, 15, Math.PI, 0); c.fill();
+    c.beginPath(); c.arc(36, 12, 7, 0, 7); c.fill();
+    c.beginPath(); c.arc(30, 34, 1.8, 0, 7); c.fill();
+    c.beginPath(); c.arc(42, 34, 1.8, 0, 7); c.fill();
+  } else if (pk === 'telegraph') {
+    c.fillStyle = '#131c2e'; rr2(c, 16, 32, 40, 26, 4); c.fill();
+    c.fillStyle = '#f2e8d5'; rr2(c, 22, 18, 28, 16, 2); c.fill();
+    c.fillStyle = '#7a1f1f'; c.font = 'bold 8px Georgia'; c.textAlign = 'center';
+    c.fillText('3·1·2', 36, 29);
+    c.fillStyle = PAL.gold; rr2(c, 28, 46, 16, 5, 2); c.fill();
+  } else if (pk === 'stationmaster') {
+    c.fillStyle = '#e8c39a'; c.beginPath(); c.arc(36, 38, 14, 0, 7); c.fill();
+    c.fillStyle = '#1c1410';
+    c.beginPath(); c.arc(36, 26, 15, Math.PI, 0); c.fill();
+    c.fillRect(19, 26, 34, 5);
+    c.fillStyle = '#3a2c1a';
+    c.beginPath(); c.moveTo(14, 72); c.quadraticCurveTo(36, 50, 58, 72); c.closePath(); c.fill();
+  } else if (pk === 'hint') {
+    const g = c.createRadialGradient(36, 30, 2, 36, 30, 22);
+    g.addColorStop(0, '#fdf0b8'); g.addColorStop(0.6, PAL.gold); g.addColorStop(1, 'rgba(245,197,66,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(36, 30, 22, 0, 7); c.fill();
+    c.fillStyle = PAL.gold; c.beginPath(); c.arc(36, 30, 11, 0, 7); c.fill();
+    c.fillStyle = '#7a5c1a'; c.fillRect(31, 40, 10, 8);
+  } else {
+    // narasi / item: lentera amber
+    const g = c.createRadialGradient(36, 38, 2, 36, 38, 22);
+    g.addColorStop(0, '#fdf0b8'); g.addColorStop(0.6, PAL.gold); g.addColorStop(1, 'rgba(245,197,66,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(36, 38, 22, 0, 7); c.fill();
+    c.fillStyle = '#141c30'; rr2(c, 27, 24, 18, 30, 3); c.fill();
+    c.fillStyle = PAL.gold; rr2(c, 31, 29, 10, 20, 2); c.fill();
+  }
+  c.restore();
+  c.strokeStyle = '#c9a227'; c.lineWidth = 2; c.beginPath(); c.arc(36, 36, 34, 0, 7); c.stroke();
 }
 $('dialog').addEventListener('click', () => { sfx.click(); nextDialog(); });
 // tombol ciutkan narasi (portrait): ciutkan jadi strip tipis; baris narasi baru membukanya lagi
@@ -229,11 +293,15 @@ function renderJournal() {
   body.innerHTML = state.journal.map(j =>
     '<div class="j-entry"><b>' + j.title + '</b><br>' + j.text + '</div>').join('');
 }
-$('btn-journal').addEventListener('click', () => {
-  sfx.click(); renderJournal();
-  $('journal-title').textContent = t('journalTitle');
-  $('journal-panel').classList.remove('hidden');
-});
+function toggleJournal() {
+  const p = $('journal-panel');
+  if (p.classList.contains('hidden')) {
+    sfx.click(); renderJournal();
+    $('journal-title').textContent = t('journalTitle');
+    p.classList.remove('hidden');
+  } else { sfx.click(); p.classList.add('hidden'); }
+}
+$('btn-journal').addEventListener('click', toggleJournal);
 $('journal-close').addEventListener('click', () => { sfx.click(); $('journal-panel').classList.add('hidden'); });
 
 /* ---------------- Inventaris ---------------- */
@@ -249,30 +317,48 @@ function giveItem(id) {
   if (!hasItem(id)) { state.inv.push(id); renderInventory(); }
 }
 function renderInventory() {
+  // gaya referensi: SELALU 6 slot bernomor 1-6; slot kosong tampil redup
   const wrap = $('inv-items');
   wrap.innerHTML = '';
   $('inv-label').textContent = t('bag');
   $('inv-hint').textContent = t('invHint');
-  state.inv.forEach(id => {
+  for (let i = 0; i < 6; i++) {
+    const id = state.inv[i];
     const slot = document.createElement('div');
-    slot.className = 'inv-slot' + (state.selected === id ? ' selected' : '');
-    const cv = document.createElement('canvas');
-    cv.width = 48; cv.height = 48;
-    ITEMS[id].draw(cv.getContext('2d'));
-    const nm = document.createElement('div');
-    nm.className = 'inv-name'; nm.textContent = ITEMS[id].name();
-    slot.appendChild(cv); slot.appendChild(nm);
-    slot.addEventListener('click', () => {
-      sfx.click();
-      state.selected = (state.selected === id) ? null : id;
-      renderInventory();
-    });
-    slot.addEventListener('contextmenu', e => {
-      e.preventDefault();
-      say(ITEMS[id].name(), ITEMS[id].desc());
-    });
+    slot.className = 'inv-slot' + (id ? '' : ' empty') + (id && state.selected === id ? ' selected' : '');
+    const num = document.createElement('span');
+    num.className = 'slot-num'; num.textContent = (i + 1);
+    slot.appendChild(num);
+    if (id) {
+      const cv = document.createElement('canvas');
+      cv.width = 48; cv.height = 48;
+      ITEMS[id].draw(cv.getContext('2d'));
+      const nm = document.createElement('div');
+      nm.className = 'inv-name'; nm.textContent = ITEMS[id].name();
+      slot.appendChild(cv); slot.appendChild(nm);
+      slot.addEventListener('click', () => {
+        sfx.click();
+        state.selected = (state.selected === id) ? null : id;
+        renderInventory();
+      });
+      slot.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        say(ITEMS[id].name(), ITEMS[id].desc());
+      });
+    } else {
+      const nm = document.createElement('div');
+      nm.className = 'inv-name dim'; nm.textContent = t('emptySlot');
+      slot.appendChild(nm);
+    }
     wrap.appendChild(slot);
-  });
+  }
+}
+function selectSlot(i) {
+  const id = state.inv[i];
+  if (!id) { state.selected = null; renderInventory(); return; }
+  sfx.click();
+  state.selected = (state.selected === id) ? null : id;
+  renderInventory();
 }
 /* Ikon inventaris digambar dengan kode (48x48) */
 function drawIconLantern(c) {
@@ -683,19 +769,31 @@ $('btn-lang').addEventListener('click', () => {
   renderInventory(); renderJournal();
   $('scene-label').textContent = t('scene_' + state.scene);
 });
-$('btn-sound').addEventListener('click', () => {
+function toggleSound() {
   state.sound = !state.sound;
-  $('btn-sound').textContent = state.sound ? t('soundOn') : t('soundOff');
+  applyLang();
   if (state.sound) sfx.click();
+}
+$('btn-sound').addEventListener('click', toggleSound);
+/* Pintasan keyboard gaya referensi (tombol menampilkan [J] [H] [M]):
+   Spasi = lanjut dialog, J = jurnal, M = suara, H = petunjuk, 1-6 = pilih slot tas */
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' && state.dialogOpen) { e.preventDefault(); sfx.click(); nextDialog(); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'j') toggleJournal();
+  else if (k === 'm') toggleSound();
+  else if (k === 'h') giveHint();
+  else if (k >= '1' && k <= '6') selectSlot(+k - 1);
 });
 function applyLang() {
   $('btn-lang').textContent = state.lang === 'id' ? 'EN' : 'ID';
-  $('btn-journal').textContent = t('journal');
-  $('btn-hint').textContent = t('hint');
-  $('btn-sound').textContent = state.sound ? t('soundOn') : t('soundOff');
+  $('btn-journal').innerHTML = t('journal') + ' <span class="kbd">J</span>';
+  $('btn-hint').innerHTML = t('hint') + ' <span class="kbd">H</span>';
+  $('btn-sound').innerHTML = (state.sound ? t('soundOn') : t('soundOff')) + ' <span class="kbd">M</span>';
   $('journal-title').textContent = t('journalTitle');
   $('journal-close').textContent = t('close');
   $('dialog-next').textContent = t('next');
+  $('goal').textContent = t('goal');
   $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + '</span>';
 }
 
@@ -768,6 +866,19 @@ function paintFloor(y, c1, c2) {
   ctx.fillStyle = c1; ctx.fillRect(0, y, W, H - y);
   ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 2;
   for (let i = 0; i < 9; i++) { const yy = y + 8 + i * 22; line(0, yy, W, yy); ctx.stroke(); }
+}
+function paintCobble(y) {
+  // flat vector: lantai peron batu bulat biru-abu (referensi), pola deterministik
+  ctx.fillStyle = '#232838'; ctx.fillRect(0, y, W, H - y);
+  const sh = 30, sw = 68;
+  const cols = ['#3a4358', '#333a4d', '#414a61', '#2f3648'];
+  for (let row = 0; (y + row * sh) < H; row++) {
+    const off = (row % 2) * sw / 2;
+    for (let x = -sw + off, c = 0; x < W; x += sw, c++) {
+      ctx.fillStyle = cols[(row * 5 + c) % 4];
+      rr(x + 3, y + row * sh + 3, sw - 6, sh - 6, 9); ctx.fill();
+    }
+  }
 }
 function paintPlanks(x, y, w, h, col) {
   ctx.fillStyle = col; ctx.fillRect(x, y, w, h);
@@ -858,9 +969,19 @@ function drawRatna(x, y, s, t) {
   ctx.beginPath(); ctx.arc(x + 52 * s + sway, y + 90 * s, 6 * s, Math.PI, 0); ctx.stroke();
 }
 function drawWindowFog(x, y, w, h) {
-  // flat vector: jendela malam — kaca navy datar, kabut datar, lampu pelabuhan emas
+  // flat vector: jendela malam — kaca bergradasi senja (navy ke oranye di bawah,
+  // seperti referensi), kabut datar, lampu pelabuhan emas
   ctx.fillStyle = PAL.panel; rr(x, y, w, h, 6); ctx.fill();
-  ctx.fillStyle = PAL.sky; rr(x + 6, y + 6, w - 12, h - 12, 4); ctx.fill();
+  const sg = ctx.createLinearGradient(0, y + 6, 0, y + h - 6);
+  sg.addColorStop(0, '#0d1526'); sg.addColorStop(0.6, '#27385e'); sg.addColorStop(1, '#c96f3f');
+  ctx.fillStyle = sg; rr(x + 6, y + 6, w - 12, h - 12, 4); ctx.fill();
+  // bulan kecil + siluet kapal di kejauhan
+  ctx.fillStyle = '#f2e8d5'; ell(x + w - 30, y + 26, 7, 7); ctx.fill();
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(x + 18, y + h - 34, 46, 6);
+  ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2;
+  line(x + 30, y + h - 34, x + 30, y + h - 62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 32, y + h - 60); ctx.lineTo(x + 48, y + h - 36); ctx.lineTo(x + 32, y + h - 36); ctx.closePath(); ctx.fill();
   ctx.fillStyle = PAL.fogFlat;
   ell(x + w * 0.3, y + h * 0.6, 60, 22); ctx.fill();
   ell(x + w * 0.7, y + h * 0.35, 70, 26); ctx.fill();
@@ -888,16 +1009,19 @@ function drawWaiting(dt) {
   paintFloor(560, '#241a12', '#241a12');
   // jendela berkabut
   drawWindowFog(700, 110, 160, 200);
-  // jam dinding 23:45
-  ctx.fillStyle = PAL.panel; rr(548, 58, 154, 154, 10); ctx.fill();
-  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(548, 58, 154, 154, 10); ctx.stroke();
-  drawClockFace(625, 135, 58);
+  // jam dinding 23:45 (digeser 8px ke bawah — topbar kini dua baris: judul + goal)
+  ctx.fillStyle = PAL.panel; rr(548, 66, 154, 154, 10); ctx.fill();
+  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(548, 66, 154, 154, 10); ctx.stroke();
+  drawClockFace(625, 143, 58);
   ctx.fillStyle = PAL.gold; ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('23:45', 625, 235);
+  ctx.fillText('23:45', 625, 243);
   // loket tiket (kiri)
   ctx.fillStyle = '#1d2733'; rr(90, 190, 170, 220, 8); ctx.fill();
   ctx.fillStyle = '#31405f'; rr(104, 204, 142, 90, 4); ctx.fill();
   ctx.fillStyle = 'rgba(200,210,240,0.25)'; rr(104, 204, 142, 90, 4); ctx.fill();
+  // jeruji kuningan vertikal di kaca loket — gema gerbang kuningan referensi
+  ctx.fillStyle = 'rgba(245,197,66,0.9)';
+  for (let bx = 122; bx <= 232; bx += 22) ctx.fillRect(bx, 204, 4, 90);
   // loket: kontur gelap tipis — garis emas di sini terbaca sebagai kotak hotspot, dilarang
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; rr(90, 190, 170, 220, 8); ctx.stroke();
   ctx.fillStyle = PAL.gold; ctx.font = 'bold 16px Georgia'; ctx.fillText('LOKET', 175, 330);
@@ -1002,17 +1126,43 @@ function drawTrain(t) {
 
 /* ---------------- Scene: Peron ---------------- */
 function drawPlatform(dt) {
-  // flat vector: langit malam pelabuhan navy + lantai peron batu datar
-  paintWall('#101728', '#101728');
-  // langit malam pelabuhan: navy datar + pita senja di cakrawala + lampu kejauhan
-  ctx.fillStyle = PAL.sky; ctx.fillRect(0, 0, W, 420);
-  ctx.fillStyle = PAL.horizon; ctx.fillRect(0, 330, W, 90);
+  // flat vector: langit senja pelabuhan (referensi) — navy gelap di atas,
+  // bergradasi ke pita oranye/merah-muda hangat di horizon; bulan kecil,
+  // burung, siluet kapal + tiang layar, lampu pelabuhan di kejauhan.
+  const skyG = ctx.createLinearGradient(0, 0, 0, 420);
+  skyG.addColorStop(0, '#0a1122');
+  skyG.addColorStop(0.45, '#16233f');
+  skyG.addColorStop(0.68, '#54323c');
+  skyG.addColorStop(0.85, '#b25a38');
+  skyG.addColorStop(1, '#e08a5a');
+  ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, 420);
+  // bulan kecil
+  ctx.fillStyle = 'rgba(242,232,213,0.25)'; ell(1120, 72, 26, 26); ctx.fill();
+  ctx.fillStyle = '#f2e8d5'; ell(1120, 72, 17, 17); ctx.fill();
+  // burung-burung di langit senja
+  ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  [[240, 120], [300, 96], [880, 150], [940, 122], [700, 80]].forEach(b => {
+    ctx.beginPath();
+    ctx.moveTo(b[0] - 9, b[1]); ctx.quadraticCurveTo(b[0] - 3, b[1] - 7, b[0], b[1]);
+    ctx.quadraticCurveTo(b[0] + 3, b[1] - 7, b[0] + 9, b[1]); ctx.stroke();
+  });
+  // siluet kapal + tiang layar di horizon
+  ctx.fillStyle = '#0d1526';
+  ctx.fillRect(120, 392, 150, 14);
+  ctx.fillRect(1050, 396, 120, 12);
+  ctx.strokeStyle = '#0d1526'; ctx.lineWidth = 3;
+  line(170, 392, 170, 330); ctx.stroke();
+  line(1090, 396, 1090, 344); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(173, 332); ctx.lineTo(205, 390); ctx.lineTo(173, 390); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1087, 346); ctx.lineTo(1112, 394); ctx.lineTo(1087, 394); ctx.closePath(); ctx.fill();
+  // lampu-lampu pelabuhan di kejauhan
   ctx.fillStyle = PAL.gold;
   for (let i = 0; i < 9; i++) {
     const lx = 60 + i * 130 + ((i * 37) % 40);
-    ctx.fillRect(lx, 398, 5, 5);
+    ctx.fillRect(lx, 402, 5, 5);
   }
-  paintFloor(420, '#201d1c', '#201d1c');
+  // lantai peron batu bulat biru-abu (referensi)
+  paintCobble(420);
   // rel menghilang ke kabut
   ctx.strokeStyle = '#9aa3b5'; ctx.lineWidth = 6;
   line(430, 720, 600, 430); ctx.stroke();

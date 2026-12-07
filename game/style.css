@@ -21,42 +21,59 @@ body {
   display: flex; justify-content: space-between; align-items: center;
   padding: 10px 14px;
   background: rgba(16,23,40,.92);
-  border-bottom: 1px solid #2a3550;
+  border-bottom: 1px solid #4a3d22;
   pointer-events: none;
 }
+#title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
 #title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #F5C542;
   text-shadow: 0 2px 6px #000; }
 #title span { font-size: 13px; letter-spacing: 1px; color: #8fa3c8; font-weight: normal; }
+#goal { font-size: 12px; letter-spacing: 0.5px; color: #d8b96a; font-style: italic; text-shadow: 0 1px 4px #000; }
 #topbtns { display: flex; gap: 8px; pointer-events: auto; }
-/* Tombol menu utama: panel gelap klasik — navy datar, garis tipis elegan */
+/* Tombol menu utama: panel gelap klasik — border emas tipis gaya referensi */
 button {
   font-family: Georgia, serif; font-size: 14px; cursor: pointer;
   background: #131c2e; color: #f0e6cc;
-  border: 1px solid #3d4a68; border-radius: 4px; padding: 7px 12px;
+  border: 1px solid #6b5a2e; border-radius: 4px; padding: 7px 12px;
 }
 button:hover { background: #1a2540; border-color: #F5C542; }
+/* Hint keyboard kecil di tombol (J / H / M) — disembunyikan di portrait */
+.kbd { font-size: 11px; color: #c9a86a; border: 1px solid #6b5a2e; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
 button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
 
 #scene-label {
-  position: absolute; top: 54px; left: 14px;
+  position: absolute; top: 66px; left: 14px;
   font-size: 15px; font-style: italic; color: #aebadb;
   text-shadow: 0 1px 4px #000; pointer-events: none;
 }
+/* Label scene disembunyikan selama dialog terbuka — tag di dialog yang memikul
+   nama scene (perbaikan tabrakan label di portrait) */
+#stage.dialog-open #scene-label { display: none; }
 #hotspot-tip {
   position: absolute; display: none; pointer-events: none;
-  background: rgba(16,23,40,.95); border: 1px solid #F5C542; border-radius: 5px;
-  color: #f5ead2; font-size: 14px; padding: 4px 10px; z-index: 5;
+  background: rgba(16,23,40,.95); border: 1px solid #F5C542; border-radius: 20px;
+  color: #f5ead2; font-size: 14px; padding: 4px 12px; z-index: 5;
   transform: translate(-50%, -130%); white-space: nowrap;
 }
 
 #dialog {
   position: absolute; left: 4%; right: 4%; bottom: 118px;
-  background: rgba(15,23,41,.96); border: 1px solid #3d4a68; border-top: 2px solid #F5C542; border-radius: 8px;
-  padding: 14px 18px 10px; box-shadow: 0 6px 30px rgba(0,0,0,.7); cursor: pointer; z-index: 6;
+  background: rgba(15,23,41,.96); border: 1px solid #8a6d2f; border-radius: 8px;
+  padding: 12px 16px 10px; box-shadow: 0 6px 30px rgba(0,0,0,.7); cursor: pointer; z-index: 6;
 }
-#dialog-speaker { color: #F5C542; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; }
+/* Kotak dialog gaya referensi: potret bundar di kiri, tag scene di kanan atas,
+   petunjuk "Klik atau tekan Spasi" di kanan bawah */
+#dialog-body { display: flex; gap: 12px; align-items: flex-start; }
+#dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px; }
+#dialog-main { flex: 1; min-width: 0; }
+#dialog-speaker { color: #F5C542; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; }
 #dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: #f5ead2; }
 #dialog-next { text-align: right; font-size: 12px; color: #8fa3c8; font-style: italic; }
+#dialog-tag {
+  position: absolute; top: 10px; right: 48px; z-index: 7;
+  font-size: 11px; color: #d8b96a; border: 1px solid #6b5a2e; border-radius: 10px;
+  padding: 1px 8px; pointer-events: none; white-space: nowrap;
+}
 /* Tombol ciutkan narasi di pojok dialog — portrait: narasi bisa diciutkan jadi strip tipis */
 #dialog-min {
   position: absolute; top: 8px; right: 10px; z-index: 7;
@@ -65,30 +82,41 @@ button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
   color: #f0e6cc; cursor: pointer; min-height: 0;
 }
 #dialog.collapsed { padding: 8px 44px 8px 14px; }
-#dialog.collapsed #dialog-text, #dialog.collapsed #dialog-next { display: none; }
-#dialog.collapsed #dialog-speaker { margin-bottom: 0; }
+#dialog.collapsed #dialog-text, #dialog.collapsed #dialog-next,
+#dialog.collapsed #dialog-portrait, #dialog.collapsed #dialog-tag { display: none; }
+#dialog.collapsed #dialog-speaker { margin-bottom: 0; padding-right: 0; }
 
-/* Bilah inventaris (Satchel): kotak-kotak minimalis bergaris tipis elegan */
+/* Bilah inventaris gaya referensi: label + petunjuk di kiri, 6 slot bernomor,
+   slot kosong redup. Garis atas emas tipis. */
 #inventory {
   position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
-  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
   background: rgba(16,23,40,.94);
-  border-top: 1px solid #2a3550;
+  border-top: 1px solid #6b5a2e;
   z-index: 4;
 }
-#inv-label { font-size: 14px; color: #8fa3c8; letter-spacing: 2px; writing-mode: vertical-rl;
-  transform: rotate(180deg); }
+#inv-side { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 170px; flex: none; }
+#inv-label { font-size: 15px; color: #F5C542; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+#inv-hint { font-size: 11px; color: #8fa3c8; line-height: 1.4; font-style: italic; }
 #inv-items { display: flex; gap: 10px; flex: 1; }
 .inv-slot {
-  width: 78px; height: 78px; border: 1px solid #3d4a68; border-radius: 4px;
+  position: relative;
+  flex: 1 1 0; min-width: 52px; max-width: 78px; height: 78px;
+  border: 1px solid #3d4a68; border-radius: 4px;
   background: #131c2e; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px;
 }
 .inv-slot:hover { border-color: #F5C542; }
 .inv-slot.selected { border-color: #F5C542; box-shadow: 0 0 10px rgba(245,197,66,.35); background: #1a2540; }
+.inv-slot.empty { background: #0e1526; border-color: #232c44; cursor: default; }
+.inv-slot.empty:hover { border-color: #232c44; }
 .inv-slot canvas { width: 40px; height: 40px; }
 .inv-slot .inv-name { font-size: 11px; color: #f5ead2; text-align: center; line-height: 1.15; }
-#inv-hint { font-size: 12px; color: #8fa3c8; max-width: 210px; line-height: 1.4; font-style: italic; }
+.inv-slot .inv-name.dim { color: #5a6a8c; font-style: italic; }
+.slot-num {
+  position: absolute; top: 2px; left: 5px; font-size: 10px; color: #c9a86a;
+  line-height: 1; pointer-events: none;
+}
 
 .hidden { display: none !important; }
 
@@ -131,26 +159,34 @@ button.selected { background: #F5C542; color: #101728; border-color: #F5C542; }
 @keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
 
 @media (max-width: 700px) {
-  /* Portrait HP: topbar satu baris saja — judul disembunyikan, tombol ringkas 40px */
-  #title { display: none; }
-  #topbar { padding: 8px 10px; }
+  /* Portrait HP — stage DITUMPUK (bukan 16:9): topbar, scene, dialog, inventaris
+     berdampingan vertikal, jadi narasi yang terbuka TIDAK PERNAH menutupi scene.
+     Urutan via flex order (DOM: canvas, topbar, dialog, inventaris). */
+  #stage { display: flex; flex-direction: column; height: auto; }
+  #topbar { position: static; order: 1; padding: 8px 10px; }
+  #game { order: 2; width: 100%; height: auto; flex: none; }
+  #dialog { order: 3; position: relative; left: auto; right: auto; bottom: auto;
+    margin: 10px 10px 0; border-radius: 8px; padding: 12px 48px 10px 16px; }
+  #inventory { order: 4; position: static; margin-top: 10px; height: 84px; padding: 8px 10px; }
+  /* Topbar satu baris saja — judul + goal disembunyikan, tombol ringkas 40px */
+  #title-wrap { display: none; }
   #topbtns { gap: 6px; flex-wrap: nowrap; }
   #topbtns button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
+  .kbd { display: none; }
   #scene-label { top: 58px; font-size: 13px; }
-  /* Dialog portrait duduk TEPAT di atas inventaris (bottom:84px = tinggi inventaris),
-     jadi inventaris tetap terlihat penuh saat narasi terbuka. Padding kanan 48px
-     supaya baris pertama teks tidak berjalan sampai ke bawah tombol ciutkan ▾.
-     Font diperbesar (teks 15px, pembicara 14px, "klik untuk lanjut" 12px) dan
-     tombol ▾ diperbesar jadi target sentuh 36px. */
-  #dialog { bottom: 84px; left: 0; right: 0; border-radius: 12px 12px 0 0; padding: 12px 48px 10px 16px; }
+  /* Dialog portrait: potret lebih kecil, tag scene disembunyikan (sempit),
+     font diperbesar (teks 15px, pembicara 14px, "klik atau tekan Spasi" 12px),
+     tombol ▾ 36px, padding kanan 48px supaya teks tidak ke bawah tombol ▾. */
+  #dialog-portrait { width: 52px; height: 52px; }
+  #dialog-tag { display: none; }
   #dialog-text { font-size: 15px; line-height: 1.55; min-height: 0; }
-  #dialog-speaker { font-size: 14px; }
+  #dialog-speaker { font-size: 14px; padding-right: 0; }
   #dialog-next { font-size: 12px; }
   #dialog-min { min-height: 36px; padding: 6px 12px; font-size: 16px; }
-  #inventory { height: 84px; padding: 8px 10px; }
-  .inv-slot { width: 56px; height: 56px; }
-  #inv-label { display: none; }
-  #inv-hint { display: none; }
+  #inv-items { gap: 6px; }
+  .inv-slot { width: 52px; height: 56px; min-width: 0; max-width: none; }
+  .inv-slot canvas { width: 32px; height: 32px; }
+  #inv-side { display: none; }
 }
 
 /* Kombinasi gembok: tiga roda kuningan */
