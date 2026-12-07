@@ -145,8 +145,8 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 #journal-close { margin-top: 14px; display: block; margin-left: auto; margin-right: auto; }
 #finale-btn, #victory-restart { margin-top: 18px; display: block; margin-left: auto; margin-right: auto;
   font-size: 17px; padding: 10px 22px; }
-/* Finale: banner bawah supaya lampu hijau + cahaya kereta tetap terlihat */
-#finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 128px; }
+/* Finale: banner di atas kereta yang tiba supaya lokomotif + sorot tetap terlihat */
+#finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 240px; }
 #finale-box { width: min(680px, 90%); }
 #victory-sub { text-align: center; margin-top: 10px; color: #8fa3c8; font-style: italic; }
 #victory-title { font-size: 30px; }
