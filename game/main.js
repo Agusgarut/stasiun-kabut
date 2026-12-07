@@ -1,0 +1,1191 @@
+/* ============================================================================
+   STASIUN KABUT: KERETA TERAKHIR — game point-and-click
+   Stasiun Halimun, pegunungan Priangan. Kereta terakhir berangkat 00:00.
+   Nyalakan lampu sinyal hijau, lalu naik kereta terakhir sebelum tengah malam.
+   Semua visual digambar dengan kode (canvas 2D). Suara prosedural Web Audio.
+   Tanpa file eksternal, tanpa network request.
+   ========================================================================== */
+'use strict';
+
+const W = 1280, H = 720;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+/* ---------------- Util ---------------- */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+function rr(x, y, w, h, r) { // rounded rect path
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
+function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+
+/* ---------------- Bahasa / i18n ---------------- */
+const T = {
+  id: {
+    title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir · 23:45',
+    journal: '📖 Catatan', hint: '💡 Petunjuk', soundOn: '🔊 Suara: Nyala', soundOff: '🔇 Suara: Mati',
+    bag: 'Tas', invHint: 'Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa',
+    next: '▼ klik untuk lanjut', close: 'Tutup',
+    scene_waiting: 'Ruang Tunggu — Stasiun Halimun', scene_platform: 'Peron — Rel ke Kabut', scene_office: 'Ruang Kepala Stasiun',
+    narrator: 'Narasi', ratna: 'Ratna — Penumpang', stationmaster: 'Catatan Kepala Stasiun', telegraph: 'Mesin Telegraf',
+    toPlatform: 'Ke Peron →', toOffice: 'Ruang Kepala Stasiun', toWaiting: '← Ruang Tunggu',
+    journalTitle: '📖 Catatan Perjalanan', journalEmpty: 'Belum ada catatan. Jelajahi stasiun dan periksa benda-benda di sekelilingmu.',
+    item_lantern: 'Lentera', item_ticket: 'Tiket Sobek', item_key: 'Kunci Sinyal', item_letter: 'Surat', item_padlock: 'Gembok',
+    desc_lantern: 'Lentera amber peninggalan ayah. Apinya hangat, tak pernah padam di kabut.',
+    desc_ticket: 'Sepotong tiket lusuh: “Peron 4, Kursi 7, Gerbong 2”.',
+    desc_key: 'Kunci kuningan berukir “SINYAL”. Pasti membuka kotak tuas di peron.',
+    desc_letter: 'Surat dari Kepala Stasiun untuk penjaga sinyal: “Bila kabut menelan rel, ingat urutan telegraf.”',
+    desc_padlock: 'Gembok kombinasi tiga roda kuningan. Sudah terbuka.',
+    hintTitle: '💡 Petunjuk',
+    finaleTitle: '🚂 KERETA TERAKHIR TIBA',
+    finaleText: 'Lampu sinyal hijau menembus kabut. Dari kejauhan, dua cahaya kuning muncul — kereta terakhir Halimun akhirnya datang.',
+    finaleBtn: 'Naik Kereta →',
+    victoryTitle: '✦ SELAMAT ✦',
+    victoryText: 'Kau naik kereta terakhir Stasiun Halimun, tepat sebelum tengah malam. Di balik kabut, Priangan menunggu dengan lampu-lampu kecilnya.',
+    victorySub: 'Terima kasih sudah bermain — Stasiun Kabut: Kereta Terakhir',
+    again: 'Main Lagi',
+    needKey: 'Kotak tuas terkunci. Butuh kunci kuningan.',
+    boxOpen: 'Kunci Sinyal berputar — kotak tuas terbuka! Atur ketiga tuas sesuai sandi telegraf.',
+    leverWrong: 'Sinyal masih merah. Urutannya belum benar — periksa lagi pesan telegraf.',
+    leverRight: 'KLIK! Lampu sinyal berubah HIJAU!',
+    suitcaseTitle: 'Koper Kulit Tua — Gembok Kombinasi',
+    suitcaseNote: 'Tiga roda kuningan. Petunjuknya ada di stasiun ini…',
+    openBtn: 'Buka Koper', wrongCode: 'Gembok tidak bergerak. Bukan kombinasi itu.',
+    useWhere: 'Pilih dulu ke mana item ini dipakai.',
+    noItem: 'Kau belum punya itu.',
+  },
+  en: {
+    title: 'MIST STATION', subtitle: 'The Last Train · 23:45',
+    journal: '📖 Journal', hint: '💡 Hint', soundOn: '🔊 Sound: On', soundOff: '🔇 Sound: Off',
+    bag: 'Bag', invHint: 'Click an item, then click a place to use it · Right-click an item to inspect it',
+    next: '▼ click to continue', close: 'Close',
+    scene_waiting: 'Waiting Room — Halimun Station', scene_platform: 'Platform — Rails into the Fog', scene_office: 'Station Master’s Office',
+    narrator: 'Narration', ratna: 'Ratna — Passenger', stationmaster: 'Station Master’s Note', telegraph: 'Telegraph Machine',
+    toPlatform: 'To the Platform →', toOffice: 'Station Master’s Office', toWaiting: '← Waiting Room',
+    journalTitle: '📖 Travel Journal', journalEmpty: 'No notes yet. Explore the station and examine the things around you.',
+    item_lantern: 'Lantern', item_ticket: 'Torn Ticket', item_key: 'Signal Key', item_letter: 'Letter', item_padlock: 'Padlock',
+    desc_lantern: 'An amber lantern from my father. Its flame is warm and never dies in the fog.',
+    desc_ticket: 'A worn ticket stub: “Platform 4, Seat 7, Carriage 2”.',
+    desc_key: 'A brass key engraved “SIGNAL”. Surely it opens the lever box on the platform.',
+    desc_letter: 'A letter from the Station Master to the signal keeper: “When fog swallows the rails, remember the telegraph order.”',
+    desc_padlock: 'A three-wheel brass combination padlock. Already open.',
+    hintTitle: '💡 Hint',
+    finaleTitle: '🚂 THE LAST TRAIN ARRIVES',
+    finaleText: 'The green signal light pierces the fog. In the distance, two yellow lights appear — the last train of Halimun is finally here.',
+    finaleBtn: 'Board the Train →',
+    victoryTitle: '✦ YOU MADE IT ✦',
+    victoryText: 'You board the last train from Halimun Station, just before midnight. Beyond the fog, Priangan waits with its little lights.',
+    victorySub: 'Thank you for playing — Mist Station: The Last Train',
+    again: 'Play Again',
+    needKey: 'The lever box is locked. You need a brass key.',
+    boxOpen: 'The Signal Key turns — the lever box is open! Set the three levers to the telegraph code.',
+    leverWrong: 'The signal is still red. The order is not right yet — check the telegraph message again.',
+    leverRight: 'CLICK! The signal lamp turns GREEN!',
+    suitcaseTitle: 'Old Leather Suitcase — Combination Padlock',
+    suitcaseNote: 'Three brass wheels. The clue is somewhere in this station…',
+    openBtn: 'Open Suitcase', wrongCode: 'The padlock does not move. That is not the combination.',
+    useWhere: 'First choose where to use this item.',
+    noItem: 'You do not have that yet.',
+  }
+};
+const t = k => (T[state.lang] && T[state.lang][k]) || T.id[k] || k;
+
+/* ---------------- State ---------------- */
+const state = {
+  lang: 'id', sound: true, scene: 'waiting',
+  flags: {
+    talkedRatna: false, ticketFound: false, telegraphRead: false,
+    drawerOpen: false, floorboardOpen: false, suitcaseOpen: false,
+    hasKey: false, leverBoxOpen: false, signalGreen: false,
+    trainArrived: false, won: false,
+  },
+  inv: ['lantern'],           // item ids
+  selected: null,             // selected inventory item id
+  levers: [1, 1, 1],          // posisi tuas: 1 bawah, 2 tengah, 3 atas
+  journal: [],                // {title, text}
+  dialogQueue: [], dialogOpen: false,
+  hover: null,                // hotspot id di bawah kursor
+  showAllLabels: false,       // mode screenshot: semua label hotspot terlihat
+  fade: 0, fadeDir: 0, fadeTarget: null,
+  time: 0,
+};
+
+/* ---------------- Audio prosedural (Web Audio, tanpa file) ---------------- */
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type, vol, slideTo) {
+  if (!state.sound) return;
+  const ac = audio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, ac.currentTime);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + dur);
+  g.gain.setValueAtTime(vol || 0.12, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + dur);
+}
+function noiseBurst(dur, vol, freq) {
+  if (!state.sound) return;
+  const ac = audio(); if (!ac) return;
+  const len = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq || 800;
+  const g = ac.createGain(); g.gain.value = vol || 0.15;
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+const sfx = {
+  click() { tone(660, 0.07, 'triangle', 0.10); },
+  step() { noiseBurst(0.09, 0.10, 300); tone(90, 0.09, 'sine', 0.08); },
+  lever() { noiseBurst(0.12, 0.22, 500); tone(180, 0.12, 'square', 0.08, 90); },
+  unlock() { tone(520, 0.1, 'triangle', 0.12); setTimeout(() => tone(780, 0.14, 'triangle', 0.12), 110); },
+  success() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.35, 'sine', 0.12), i * 120)); },
+  whistle() {
+    if (!state.sound) return;
+    tone(1180, 0.9, 'sine', 0.10, 1180); tone(1560, 0.9, 'sine', 0.06, 1560);
+    setTimeout(() => { tone(1180, 1.2, 'sine', 0.10); tone(1560, 1.2, 'sine', 0.06); }, 1000);
+  },
+  paper() { noiseBurst(0.25, 0.08, 2500); },
+  dial() { tone(880, 0.05, 'square', 0.06); },
+};
+
+/* ---------------- Dialog & Jurnal ---------------- */
+function say(speaker, text) {
+  state.dialogQueue.push({ speaker, text });
+  if (!state.dialogOpen) nextDialog();
+}
+function nextDialog() {
+  const d = state.dialogQueue.shift();
+  const box = $('dialog');
+  if (!d) { state.dialogOpen = false; box.classList.add('hidden'); return; }
+  state.dialogOpen = true;
+  $('dialog-speaker').textContent = d.speaker;
+  $('dialog-text').textContent = d.text;
+  $('dialog-next').textContent = t('next');
+  box.classList.remove('hidden');
+  sfx.paper();
+}
+$('dialog').addEventListener('click', () => { sfx.click(); nextDialog(); });
+
+function addJournal(title, text) {
+  if (state.journal.some(j => j.title === title)) return;
+  state.journal.push({ title, text });
+  renderJournal();
+}
+function renderJournal() {
+  const body = $('journal-body');
+  if (!state.journal.length) { body.innerHTML = '<p>' + t('journalEmpty') + '</p>'; return; }
+  body.innerHTML = state.journal.map(j =>
+    '<div class="j-entry"><b>' + j.title + '</b><br>' + j.text + '</div>').join('');
+}
+$('btn-journal').addEventListener('click', () => {
+  sfx.click(); renderJournal();
+  $('journal-title').textContent = t('journalTitle');
+  $('journal-panel').classList.remove('hidden');
+});
+$('journal-close').addEventListener('click', () => { sfx.click(); $('journal-panel').classList.add('hidden'); });
+
+/* ---------------- Inventaris ---------------- */
+const ITEMS = {
+  lantern: { name: () => t('item_lantern'), desc: () => t('desc_lantern'), draw: drawIconLantern },
+  ticket:  { name: () => t('item_ticket'),  desc: () => t('desc_ticket'),  draw: drawIconTicket },
+  key:     { name: () => t('item_key'),     desc: () => t('desc_key'),     draw: drawIconKey },
+  letter:  { name: () => t('item_letter'),  desc: () => t('desc_letter'),  draw: drawIconLetter },
+  padlock: { name: () => t('item_padlock'), desc: () => t('desc_padlock'), draw: drawIconPadlock },
+};
+function hasItem(id) { return state.inv.includes(id); }
+function giveItem(id) {
+  if (!hasItem(id)) { state.inv.push(id); renderInventory(); }
+}
+function renderInventory() {
+  const wrap = $('inv-items');
+  wrap.innerHTML = '';
+  $('inv-label').textContent = t('bag');
+  $('inv-hint').textContent = t('invHint');
+  state.inv.forEach(id => {
+    const slot = document.createElement('div');
+    slot.className = 'inv-slot' + (state.selected === id ? ' selected' : '');
+    const cv = document.createElement('canvas');
+    cv.width = 48; cv.height = 48;
+    ITEMS[id].draw(cv.getContext('2d'));
+    const nm = document.createElement('div');
+    nm.className = 'inv-name'; nm.textContent = ITEMS[id].name();
+    slot.appendChild(cv); slot.appendChild(nm);
+    slot.addEventListener('click', () => {
+      sfx.click();
+      state.selected = (state.selected === id) ? null : id;
+      renderInventory();
+    });
+    slot.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      say(ITEMS[id].name(), ITEMS[id].desc());
+    });
+    wrap.appendChild(slot);
+  });
+}
+/* Ikon inventaris digambar dengan kode (48x48) */
+function drawIconLantern(c) {
+  c.clearRect(0, 0, 48, 48);
+  c.fillStyle = '#2b2b4a'; c.fillRect(20, 4, 8, 5);
+  c.strokeStyle = '#c9a24a'; c.lineWidth = 2.5;
+  c.beginPath(); c.arc(24, 9, 7, Math.PI, 0); c.stroke();
+  c.fillStyle = '#3a2c14'; rr2(c, 14, 12, 20, 26, 4); c.fill();
+  const g = c.createRadialGradient(24, 25, 2, 24, 25, 14);
+  g.addColorStop(0, '#fff3c4'); g.addColorStop(0.6, '#ffb52e'); g.addColorStop(1, 'rgba(255,181,46,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(24, 25, 13, 0, 7); c.fill();
+  c.fillStyle = '#1c1c34'; c.fillRect(14, 38, 20, 4);
+}
+function rr2(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function drawIconTicket(c) {
+  c.clearRect(0, 0, 48, 48);
+  c.save(); c.translate(24, 24); c.rotate(-0.25);
+  c.fillStyle = '#f2e8d5'; rr2(c, -19, -11, 38, 22, 3); c.fill();
+  c.strokeStyle = '#8a6d3b'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(8, -11); c.lineTo(8, 11); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = '#7a1f1f'; c.font = 'bold 11px Georgia'; c.textAlign = 'center'; c.fillText('4 · 7 · 2', 0, 4);
+  c.restore();
+}
+function drawIconKey(c) {
+  c.clearRect(0, 0, 48, 48);
+  c.strokeStyle = '#e8c96a'; c.lineWidth = 4; c.lineCap = 'round';
+  c.beginPath(); c.arc(16, 18, 8, 0, 7); c.stroke();
+  c.beginPath(); c.moveTo(23, 24); c.lineTo(38, 38); c.stroke();
+  c.beginPath(); c.moveTo(33, 33); c.lineTo(38, 28); c.stroke();
+  c.beginPath(); c.moveTo(37, 37); c.lineTo(42, 32); c.stroke();
+}
+function drawIconLetter(c) {
+  c.clearRect(0, 0, 48, 48);
+  c.fillStyle = '#f2e8d5'; rr2(c, 8, 10, 32, 26, 2); c.fill();
+  c.strokeStyle = '#5a4a28'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(8, 12); c.lineTo(24, 24); c.lineTo(40, 12); c.stroke();
+  c.fillStyle = '#7a1f1f'; c.font = 'bold 9px Georgia'; c.textAlign = 'center'; c.fillText('SINYAL', 24, 33);
+}
+function drawIconPadlock(c) {
+  c.clearRect(0, 0, 48, 48);
+  c.strokeStyle = '#c9a24a'; c.lineWidth = 4;
+  c.beginPath(); c.arc(24, 18, 9, Math.PI, 0); c.stroke();
+  c.fillStyle = '#8a6d2b'; rr2(c, 12, 18, 24, 22, 4); c.fill();
+  c.fillStyle = '#241a05'; c.beginPath(); c.arc(24, 27, 3.5, 0, 7); c.fill();
+  c.fillRect(22.5, 27, 3, 7);
+}
+
+/* ---------------- Hotspot ---------------- */
+/* Setiap hotspot: {id, x,y,w,h, label(id/en), scene, action} */
+function L(id, en) { return state.lang === 'en' ? en : id; }
+const HOTSPOTS = {
+  waiting: [
+    { id: 'ratna', x: 880, y: 250, w: 150, h: 260, label: () => L('Ratna — Penumpang', 'Ratna — Passenger'), action: talkRatna },
+    { id: 'suitcase', x: 480, y: 430, w: 150, h: 90, label: () => L('Koper Kulit Tua', 'Old Leather Suitcase'), action: openSuitcase },
+    { id: 'bench', x: 300, y: 420, w: 260, h: 110, label: () => L('Bangku Kayu', 'Wooden Bench'), action: examineBench },
+    { id: 'clock', x: 560, y: 70, w: 130, h: 130, label: () => L('Jam Dinding — 23:45', 'Wall Clock — 23:45'), action: examineClock },
+    { id: 'loket', x: 90, y: 190, w: 170, h: 220, label: () => L('Loket Tiket (Terkunci)', 'Ticket Office (Locked)'), action: examineLoket },
+    { id: 'board', x: 1080, y: 120, w: 130, h: 170, label: () => L('Papan Pengumuman', 'Notice Board'), action: examineBoard },
+    { id: 'window', x: 700, y: 110, w: 160, h: 200, label: () => L('Jendela Berkabut', 'Foggy Window'), action: examineWindow },
+    { id: 'floorboard', x: 640, y: 560, w: 120, h: 34, hidden: true, label: () => L('Papan Lantai Longgar', 'Loose Floorboard'), action: examineFloorboard },
+    { id: 'nav-platform', x: 1150, y: 300, w: 110, h: 300, label: () => t('toPlatform'), action: () => goScene('platform') },
+    { id: 'nav-office', x: 10, y: 300, w: 80, h: 300, label: () => t('toOffice'), action: () => goScene('office') },
+  ],
+  platform: [
+    { id: 'lever1', x: 500, y: 300, w: 70, h: 90, label: () => L('Tuas 1', 'Lever 1'), action: () => pullLever(0) },
+    { id: 'lever2', x: 590, y: 300, w: 70, h: 90, label: () => L('Tuas 2', 'Lever 2'), action: () => pullLever(1) },
+    { id: 'lever3', x: 680, y: 300, w: 70, h: 90, label: () => L('Tuas 3', 'Lever 3'), action: () => pullLever(2) },
+    { id: 'leverbox', x: 500, y: 390, w: 250, h: 80, label: () => L('Kotak Tuas', 'Lever Box'), action: openLeverBox },
+    { id: 'signal', x: 560, y: 90, w: 160, h: 330, label: () => L('Tiang Sinyal', 'Signal Post'), action: examineSignal },
+    { id: 'schedule', x: 180, y: 150, w: 140, h: 180, label: () => L('Papan Jadwal', 'Schedule Board'), action: examineSchedule },
+    { id: 'cart', x: 880, y: 430, w: 190, h: 110, label: () => L('Gerobak Bagasi', 'Luggage Cart'), action: examineCart },
+    { id: 'pbench', x: 900, y: 300, w: 170, h: 110, label: () => L('Bangku Peron', 'Platform Bench'), action: examinePBench },
+    { id: 'tracks', x: 380, y: 520, w: 520, h: 120, label: () => L('Rel ke Kabut', 'Rails into the Fog'), action: examineTracks },
+    { id: 'nav-waiting', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
+  ],
+  office: [
+    { id: 'telegraph', x: 480, y: 300, w: 220, h: 150, label: () => L('Mesin Telegraf', 'Telegraph Machine'), action: readTelegraph },
+    { id: 'drawer', x: 560, y: 420, w: 110, h: 50, hidden: true, label: () => L('Laci Meja', 'Desk Drawer'), action: openDrawer },
+    { id: 'desk', x: 380, y: 380, w: 420, h: 130, label: () => L('Meja Kerja', 'Work Desk'), action: examineDesk },
+    { id: 'map', x: 880, y: 110, w: 220, h: 180, label: () => L('Peta Dinding', 'Wall Map'), action: examineMap },
+    { id: 'cabinet', x: 150, y: 180, w: 140, h: 280, label: () => L('Lemari Arsip', 'Archive Cabinet'), action: examineCabinet },
+    { id: 'coat', x: 1120, y: 180, w: 110, h: 240, label: () => L('Gantungan Mantel & Topi', 'Coat Rack & Hat'), action: examineCoat },
+    { id: 'nav-waiting2', x: 10, y: 300, w: 90, h: 300, label: () => t('toWaiting'), action: () => goScene('waiting') },
+  ],
+};
+function hotspotsHere() { return HOTSPOTS[state.scene] || []; }
+function hotspotAt(x, y) {
+  return hotspotsHere().find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
+}
+
+/* ---------------- Aksi: Ruang Tunggu ---------------- */
+function talkRatna() {
+  sfx.click();
+  if (!state.flags.talkedRatna) {
+    state.flags.talkedRatna = true;
+    if (state.lang === 'id') {
+      say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam sudah berhenti di 23:45… tapi kereta itu pasti datang. Ia selalu datang.”');
+      say(t('ratna'), '“Loket terkunci, Kepala Stasiun entah ke mana. Coba lihat bangku itu — kurasa ada yang tertinggal di sana.”');
+    } else {
+      say(t('ratna'), '“Good evening. You are waiting for the last train too? The clock stopped at 23:45… but the train will come. It always comes.”');
+      say(t('ratna'), '“The ticket office is locked, and the Station Master is nowhere. Check that bench — I think someone left something there.”');
+    }
+  } else if (!state.flags.ticketFound) {
+    say(t('ratna'), state.lang === 'id'
+      ? '“Periksa bangku kayu itu. Sesuatu yang lusuh, di sela-selanya.”'
+      : '“Check the wooden bench. Something worn, tucked between its slats.”');
+  } else if (!state.flags.suitcaseOpen) {
+    say(t('ratna'), state.lang === 'id'
+      ? '“Koper tua itu… kuncinya kombinasi. Angka-angka itu ada di sekeliling kita, kalau kau jeli.”'
+      : '“That old suitcase… its lock is a combination. The numbers are all around us, if you look closely.”');
+  } else {
+    say(t('ratna'), state.lang === 'id'
+      ? '“Kau punya Kunci Sinyal. Cepat ke peron — nyalakan lampu hijau sebelum tengah malam!”'
+      : '“You have the Signal Key. Hurry to the platform — light the green lamp before midnight!”');
+  }
+}
+function examineBench() {
+  sfx.click();
+  if (!state.flags.ticketFound) {
+    state.flags.ticketFound = true;
+    giveItem('ticket');
+    addJournal(state.lang === 'id' ? 'Tiket Sobek' : 'Torn Ticket',
+      state.lang === 'id'
+        ? '“Peron 4, Kursi 7, Gerbong 2.” Tiga angka: 4 — 7 — 2. Mungkin kode sesuatu?'
+        : '“Platform 4, Seat 7, Carriage 2.” Three numbers: 4 — 7 — 2. Perhaps a code for something?');
+    say(t('narrator'), state.lang === 'id'
+      ? 'Di sela bangku kayu kau menemukan sepotong tiket lusuh: “Peron 4, Kursi 7, Gerbong 2”. Angka-angka itu tercatat di jurnalmu.'
+      : 'Between the wooden slats you find a worn ticket stub: “Platform 4, Seat 7, Carriage 2”. The numbers are noted in your journal.');
+  } else {
+    say(t('narrator'), state.lang === 'id'
+      ? 'Bangku kayu panjang yang dingin. Di sinilah tiket itu tadi bersembunyi.'
+      : 'A long, cold wooden bench. This is where the ticket was hiding.');
+  }
+}
+function examineClock() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Jam dinding besar itu berhenti tepat pukul 23:45. Jarumnya bergetar pelan, seolah waktu di stasiun ini enggan berjalan.'
+    : 'The great wall clock stopped at exactly 23:45. Its hands tremble faintly, as if time here refuses to move.');
+}
+function examineLoket() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Loket tiket terkunci rapat. Di balik kaca buramnya hanya ada tumpukan karcis lama dan sebuah lentera yang padam.'
+    : 'The ticket office is firmly locked. Behind its cloudy glass there are only old ticket stubs and an unlit lantern.');
+}
+function examineBoard() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Papan pengumuman: “KERETA TERAKHIR HALIMUN — 00:00. Penumpang dimohon menunggu di peron. Kabut tebal, harap berhati-hati.”'
+    : 'Notice board: “LAST TRAIN HALIMUN — 00:00. Passengers please wait on the platform. Thick fog, mind your step.”');
+}
+function examineWindow() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Di balik kaca, kabut bergulung seperti air. Lampu-lampu desa di lembah sesekali berkedip, lalu hilang ditelan putih.'
+    : 'Beyond the glass, fog rolls like water. Village lights in the valley flicker, then vanish into white.');
+}
+function examineFloorboard() {
+  sfx.click();
+  if (!state.flags.floorboardOpen) {
+    state.flags.floorboardOpen = true;
+    addJournal(state.lang === 'id' ? 'Papan Lantai Longgar' : 'Loose Floorboard',
+      state.lang === 'id'
+        ? 'Di bawah papan lantai ada ukiran tua: “Halimun, 1928 — kereta tak pernah meninggalkan penumpangnya.”'
+        : 'Under the floorboard an old carving: “Halimun, 1928 — the train never leaves its passengers behind.”');
+    say(t('narrator'), state.lang === 'id'
+      ? 'Kau mengangkat papan lantai yang longgar. Di bawahnya terukir: “Halimun, 1928 — kereta tak pernah meninggalkan penumpangnya.”'
+      : 'You lift the loose floorboard. Beneath it is carved: “Halimun, 1928 — the train never leaves its passengers behind.”');
+  } else {
+    say(t('narrator'), state.lang === 'id' ? 'Ukiran tua itu masih di sana: Halimun, 1928.' : 'The old carving is still there: Halimun, 1928.');
+  }
+}
+
+/* ---------------- Teka-teki 1: Koper (4-7-2) ---------------- */
+let dials = [0, 0, 0];
+function openSuitcase() {
+  sfx.click();
+  if (state.flags.suitcaseOpen) {
+    say(t('narrator'), state.lang === 'id'
+      ? 'Koper itu sudah terbuka. Di dalamnya hanya tersisa bau kulit tua dan debu.'
+      : 'The suitcase is already open. Inside there is only the smell of old leather and dust.');
+    return;
+  }
+  if (state.selected && state.selected !== 'padlock') { /* memakai item lain di koper tidak perlu */ }
+  const m = $('modal');
+  $('modal-title').textContent = t('suitcaseTitle');
+  const body = $('modal-body');
+  body.innerHTML = '<div class="dials">' + [0, 1, 2].map(i =>
+    '<div class="dial"><button type="button" data-d="' + i + '" data-dir="1">▲</button>' +
+    '<div class="dial-num" id="dial-' + i + '">' + dials[i] + '</div>' +
+    '<button type="button" data-d="' + i + '" data-dir="-1">▼</button></div>').join('') + '</div>' +
+    '<div class="modal-note">' + t('suitcaseNote') + '</div>';
+  const acts = $('modal-actions');
+  acts.innerHTML = '';
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button'; openBtn.textContent = t('openBtn');
+  openBtn.addEventListener('click', () => {
+    if (dials[0] === 4 && dials[1] === 7 && dials[2] === 2) {
+      sfx.unlock(); sfx.success();
+      state.flags.suitcaseOpen = true;
+      giveItem('key'); giveItem('letter'); giveItem('padlock');
+      addJournal(state.lang === 'id' ? 'Koper Terbuka' : 'Suitcase Opened',
+        state.lang === 'id'
+          ? 'Kombinasi 4-7-2 benar! Di dalam koper: Kunci Sinyal kuningan dan sebuah surat dari Kepala Stasiun.'
+          : 'Combination 4-7-2 was right! Inside the suitcase: a brass Signal Key and a letter from the Station Master.');
+      m.classList.add('hidden');
+      say(t('narrator'), state.lang === 'id'
+        ? 'KLIK! Gembok terbuka. Di dalam koper: sebuah Kunci Sinyal kuningan dan sepucuk surat. Bawa keduanya — peron menunggumu.'
+        : 'CLICK! The padlock opens. Inside the suitcase: a brass Signal Key and a letter. Take them both — the platform awaits.');
+    } else {
+      sfx.dial();
+      say(t('narrator'), t('wrongCode'));
+    }
+  });
+  const cancel = document.createElement('button');
+  cancel.type = 'button'; cancel.textContent = t('close');
+  cancel.addEventListener('click', () => { sfx.click(); m.classList.add('hidden'); });
+  acts.appendChild(openBtn); acts.appendChild(cancel);
+  body.querySelectorAll('button[data-d]').forEach(b => {
+    b.addEventListener('click', () => {
+      const i = +b.dataset.d;
+      dials[i] = (dials[i] + (+b.dataset.dir) + 10) % 10;
+      $('dial-' + i).textContent = dials[i];
+      sfx.dial();
+    });
+  });
+  m.classList.remove('hidden');
+}
+
+/* ---------------- Aksi: Ruang Kepala Stasiun ---------------- */
+function readTelegraph() {
+  sfx.click();
+  state.flags.telegraphRead = true;
+  addJournal(state.lang === 'id' ? 'Pesan Telegraf' : 'Telegraph Message',
+    state.lang === 'id'
+      ? 'Mesin mencetak berulang: “TIGA … SATU … DUA.” Tiga — satu — dua. Itu urutan tuas sinyal.'
+      : 'The machine keeps printing: “THREE … ONE … TWO.” Three — one — two. That is the signal lever order.');
+  if (state.lang === 'id') {
+    say(t('telegraph'), 'Mesin telegraf berdetak pelan, lalu mencetak selembar kertas: “TIGA … SATU … DUA. — TIGA … SATU … DUA.”');
+    say(t('narrator'), 'Tiga — satu — dua. Pesan itu tercatat di jurnalmu. Pasti ini urutan tuas di peron.');
+  } else {
+    say(t('telegraph'), 'The telegraph machine ticks softly, then prints a strip of paper: “THREE … ONE … TWO. — THREE … ONE … TWO.”');
+    say(t('narrator'), 'Three — one — two. The message is noted in your journal. That must be the lever order on the platform.');
+  }
+}
+function examineDesk() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Meja kerja Kepala Stasiun: tinta, cap stempel, dan secangkir teh yang sudah dingin. Pemiliknya pergi terburu-buru.'
+    : 'The Station Master’s desk: ink, a rubber stamp, and a cup of tea gone cold. Its owner left in a hurry.');
+}
+function openDrawer() {
+  sfx.click();
+  if (!state.flags.drawerOpen) {
+    state.flags.drawerOpen = true;
+    addJournal(state.lang === 'id' ? 'Catatan Kepala Stasiun' : 'Station Master’s Note',
+      state.lang === 'id'
+        ? '“Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
+        : '“When fog swallows the rails: first lever UP, second lever DOWN, third lever MIDDLE. Do not mix them up.”');
+    say(t('stationmaster'), state.lang === 'id'
+      ? 'Di laci kau menemukan catatan tangan: “Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
+      : 'In the drawer you find a handwritten note: “When fog swallows the rails: first lever UP, second lever DOWN, third lever MIDDLE. Do not mix them up.”');
+  } else {
+    say(t('narrator'), state.lang === 'id' ? 'Laci itu kosong sekarang — hanya debu dan bau tinta.' : 'The drawer is empty now — only dust and the smell of ink.');
+  }
+}
+function examineMap() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Peta dinding jalur Priangan: Halimun ditandai bintang kecil di ujung rel yang menembus pegunungan berkabut.'
+    : 'A wall map of the Priangan line: Halimun is marked with a small star at the end of a rail crossing foggy mountains.');
+}
+function examineCabinet() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Lemari arsip terkunci. Labelnya: “JADWAL 1928–2026”. Seratus tahun kereta, tersimpan rapi.'
+    : 'The archive cabinet is locked. Its label reads: “TIMETABLES 1928–2026”. A hundred years of trains, neatly filed.');
+}
+function examineCoat() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Mantel hujan Kepala Stasiun masih basah oleh kabut, dan topinya tergantung miring. Ia baru saja keluar — ke dalam kabut.'
+    : 'The Station Master’s raincoat is still damp with fog, his cap hanging askew. He has only just stepped out — into the fog.');
+}
+
+/* ---------------- Aksi: Peron & Teka-teki 2: Tuas (3-1-2) ---------------- */
+function examineSignal() {
+  sfx.click();
+  if (state.flags.signalGreen) {
+    say(t('narrator'), state.lang === 'id'
+      ? 'Lampu sinyal hijau bersinar menembus kabut. Kereta sedang dalam perjalanan.'
+      : 'The green signal lamp shines through the fog. The train is on its way.');
+    return;
+  }
+  say(t('narrator'), state.lang === 'id'
+    ? 'Tiang sinyal menjulang ke kabut. Lampu di puncaknya MERAH — kereta tak akan datang sebelum lampu ini hijau. Di bawahnya ada kotak tuas yang terkunci.'
+    : 'The signal post rises into the fog. The lamp at its top is RED — no train will come until this lamp is green. Below it, a locked lever box.');
+}
+function openLeverBox() {
+  sfx.click();
+  if (state.flags.leverBoxOpen) {
+    say(t('narrator'), state.lang === 'id' ? 'Kotak tuas sudah terbuka. Atur tuas-tuasnya.' : 'The lever box is already open. Set the levers.');
+    return;
+  }
+  if (hasItem('key')) {
+    state.flags.leverBoxOpen = true;
+    sfx.unlock();
+    say(t('narrator'), t('boxOpen'));
+  } else {
+    say(t('narrator'), t('needKey'));
+  }
+}
+function pullLever(i) {
+  if (!state.flags.leverBoxOpen) {
+    say(t('narrator'), t('needKey'));
+    return;
+  }
+  if (state.flags.signalGreen) return;
+  state.levers[i] = state.levers[i] % 3 + 1;
+  sfx.lever();
+  checkLevers();
+}
+function checkLevers() {
+  if (state.levers[0] === 3 && state.levers[1] === 1 && state.levers[2] === 2) {
+    state.flags.signalGreen = true;
+    sfx.success();
+    setTimeout(() => sfx.whistle(), 600);
+    say(t('narrator'), t('leverRight'));
+    setTimeout(() => {
+      state.flags.trainArrived = true;
+      $('finale-text').textContent = t('finaleText');
+      $('finale-title').textContent = t('finaleTitle');
+      $('finale-btn').textContent = t('finaleBtn');
+      $('finale').classList.remove('hidden');
+    }, 1800);
+  } else if (state.levers.every(v => v !== 1) || state.levers[0] === 3 || state.levers[1] === 1 || state.levers[2] === 2) {
+    // hanya beri umpan balik bila pemain sudah menggerakkan tuas
+    if (state.levers.join('') !== '111') {
+      // diam dulu — pemain masih bereksperimen; petunjuk lewat tombol Petunjuk
+    }
+  }
+}
+function examineSchedule() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Papan jadwal: “HALIMUN — KERETA TERAKHIR 00:00 — tujuan: Bandung. Kereta sebelumnya: 21:30 (telah berangkat).”'
+    : 'Schedule board: “HALIMUN — LAST TRAIN 00:00 — destination: Bandung. Previous train: 21:30 (departed).”');
+}
+function examineCart() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Gerobak bagasi beroda besi. Ada koper-koper yang tak pernah diambil pemiliknya — menunggu kereta yang sama sepertimu.'
+    : 'An iron-wheeled luggage cart. There are suitcases their owners never claimed — waiting for the same train as you.');
+}
+function examinePBench() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Bangku peron yang dingin dan basah oleh kabut. Dari sini rel terlihat menghilang ke dalam putih.'
+    : 'A cold platform bench, damp with fog. From here the rails can be seen vanishing into white.');
+}
+function examineTracks() {
+  sfx.click();
+  say(t('narrator'), state.lang === 'id'
+    ? 'Rel baja menghilang ke dalam kabut tebal. Entah dari mana kereta itu akan muncul — tapi ia akan muncul.'
+    : 'Steel rails vanish into thick fog. No one can tell where the train will appear from — but it will appear.');
+}
+
+/* ---------------- Petunjuk bertingkat ---------------- */
+function giveHint() {
+  sfx.click();
+  const f = state.flags, id = state.lang === 'id';
+  let msg;
+  if (!f.talkedRatna) msg = id ? 'Bicaralah dengan perempuan berselendang di dekat jendela. Ia menunggumu.' : 'Talk to the woman with the shawl by the window. She is waiting for you.';
+  else if (!f.ticketFound) msg = id ? 'Periksa bangku kayu panjang di ruang tunggu — ada sesuatu di sela-selanya.' : 'Check the long wooden bench in the waiting room — something is tucked between its slats.';
+  else if (!f.suitcaseOpen) msg = id ? 'Tiket itu menulis “Peron 4, Kursi 7, Gerbong 2” — coba kombinasi 4-7-2 pada koper di atas bangku.' : 'The ticket reads “Platform 4, Seat 7, Carriage 2” — try 4-7-2 on the suitcase on the bench.';
+  else if (!f.telegraphRead && !f.drawerOpen) msg = id ? 'Ke Ruang Kepala Stasiun (pintu kiri). Baca mesin telegraf — dan periksa laci mejanya.' : 'Go to the Station Master’s Office (left door). Read the telegraph — and check the desk drawer.';
+  else if (!f.leverBoxOpen) msg = id ? 'Ke peron dan buka kotak tuas dengan Kunci Sinyal dari koper.' : 'Go to the platform and open the lever box with the Signal Key from the suitcase.';
+  else if (!f.signalGreen) msg = id ? 'Atur tuas sesuai sandi telegraf: tuas 1 ATAS, tuas 2 BAWAH, tuas 3 TENGAH. Klik tuas untuk mengubah posisinya.' : 'Set the levers to the telegraph code: lever 1 UP, lever 2 DOWN, lever 3 MIDDLE. Click a lever to change its position.';
+  else msg = id ? 'Kereta datang! Naiklah sebelum tengah malam.' : 'The train is coming! Board before midnight.';
+  say(t('hintTitle'), msg);
+  state.showAllLabels = true; // sorot hotspot: tampilkan semua label sebentar
+  setTimeout(() => { state.showAllLabels = false; }, 6000);
+}
+$('btn-hint').addEventListener('click', giveHint);
+
+/* ---------------- Bahasa & Suara ---------------- */
+$('btn-lang').addEventListener('click', () => {
+  sfx.click();
+  state.lang = state.lang === 'id' ? 'en' : 'id';
+  applyLang();
+  renderInventory(); renderJournal();
+  $('scene-label').textContent = t('scene_' + state.scene);
+});
+$('btn-sound').addEventListener('click', () => {
+  state.sound = !state.sound;
+  $('btn-sound').textContent = state.sound ? t('soundOn') : t('soundOff');
+  if (state.sound) sfx.click();
+});
+function applyLang() {
+  $('btn-lang').textContent = state.lang === 'id' ? 'EN' : 'ID';
+  $('btn-journal').textContent = t('journal');
+  $('btn-hint').textContent = t('hint');
+  $('btn-sound').textContent = state.sound ? t('soundOn') : t('soundOff');
+  $('journal-title').textContent = t('journalTitle');
+  $('journal-close').textContent = t('close');
+  $('dialog-next').textContent = t('next');
+  $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + '</span>';
+}
+
+/* ---------------- Navigasi scene ---------------- */
+function goScene(name) {
+  sfx.step();
+  state.fadeDir = 1; state.fadeTarget = name;
+}
+$('finale-btn').addEventListener('click', () => {
+  sfx.whistle(); sfx.success();
+  state.flags.won = true;
+  $('finale').classList.add('hidden');
+  $('victory-text').textContent = t('victoryText');
+  $('victory-title').textContent = t('victoryTitle');
+  $('victory-sub').textContent = t('victorySub');
+  $('victory-restart').textContent = t('again');
+  $('victory').classList.remove('hidden');
+});
+$('victory-restart').addEventListener('click', () => location.reload());
+
+/* ---------------- Partikel: kabut & hujan ---------------- */
+const fogBlobs = [];
+for (let i = 0; i < 26; i++) fogBlobs.push({ x: rand(0, W), y: rand(0, H), rx: rand(120, 320), ry: rand(28, 70), v: rand(6, 22), a: rand(0.05, 0.14) });
+const rain = [];
+for (let i = 0; i < 90; i++) rain.push({ x: rand(0, W), y: rand(0, H), l: rand(10, 22), v: rand(420, 700) });
+function drawFog(dt) {
+  fogBlobs.forEach(b => {
+    b.x += b.v * dt; if (b.x - b.rx > W) b.x = -b.rx;
+    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.rx);
+    g.addColorStop(0, 'rgba(205,215,240,' + b.a + ')');
+    g.addColorStop(1, 'rgba(205,215,240,0)');
+    ctx.fillStyle = g; ell(b.x, b.y, b.rx, b.ry); ctx.fill();
+  });
+}
+function drawRain(dt) {
+  ctx.strokeStyle = 'rgba(180,195,235,0.28)'; ctx.lineWidth = 1.2;
+  rain.forEach(r => {
+    r.y += r.v * dt; r.x -= r.v * dt * 0.18;
+    if (r.y > H) { r.y = -20; r.x = rand(0, W + 100); }
+    line(r.x, r.y, r.x - r.l * 0.18, r.y + r.l); ctx.stroke();
+  });
+}
+function lanternGlow(x, y, r, strength) {
+  const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+  g.addColorStop(0, 'rgba(255,214,120,' + (0.55 * strength) + ')');
+  g.addColorStop(0.5, 'rgba(255,170,60,' + (0.22 * strength) + ')');
+  g.addColorStop(1, 'rgba(255,170,60,0)');
+  ctx.fillStyle = g; ell(x, y, r, r); ctx.fill();
+}
+
+/* ---------------- Pelukis umum ---------------- */
+function paintWall(base1, base2) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, base1); g.addColorStop(1, base2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function paintFloor(y, c1, c2) {
+  const g = ctx.createLinearGradient(0, y, 0, H);
+  g.addColorStop(0, c1); g.addColorStop(1, c2);
+  ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y);
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) { const yy = y + 8 + i * 22; line(0, yy, W, yy); ctx.stroke(); }
+}
+function paintPlanks(x, y, w, h, col) {
+  ctx.fillStyle = col; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.5;
+  for (let i = 1; i < 6; i++) { line(x, y + i * h / 6, x + w, y + i * h / 6); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,220,150,0.12)';
+  line(x, y + 2, x + w, y + 2); ctx.stroke();
+}
+function drawClockFace(x, y, r) {
+  ctx.fillStyle = '#f2e8d5'; ell(x, y, r, r); ctx.fill();
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 6; ell(x, y, r, r); ctx.stroke();
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2;
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    line(x + Math.sin(a) * (r - 8), y - Math.cos(a) * (r - 8), x + Math.sin(a) * (r - 16), y - Math.cos(a) * (r - 16));
+    ctx.stroke();
+  }
+  // 23:45 — jarum jam ke 11.75, jarum menit ke 9
+  const ha = (11.75 / 12) * Math.PI * 2, ma = (45 / 60) * Math.PI * 2;
+  ctx.lineWidth = 5; line(x, y, x + Math.sin(ha) * r * 0.5, y - Math.cos(ha) * r * 0.5); ctx.stroke();
+  ctx.lineWidth = 3.5; line(x, y, x + Math.sin(ma) * r * 0.78, y - Math.cos(ma) * r * 0.78); ctx.stroke();
+  ctx.fillStyle = '#3a2c14'; ell(x, y, 5, 5); ctx.fill();
+}
+function drawBench(x, y, w) {
+  ctx.fillStyle = '#5a3d22'; rr(x, y, w, 16, 4); ctx.fill();
+  ctx.fillStyle = '#6d4a2a'; rr(x, y + 26, w, 14, 4); ctx.fill();
+  ctx.fillStyle = '#4a3018';
+  ctx.fillRect(x + 8, y + 40, 12, 46); ctx.fillRect(x + w - 20, y + 40, 12, 46);
+  ctx.fillStyle = '#3a2812'; ctx.fillRect(x + 4, y + 84, 10, 12); ctx.fillRect(x + w - 14, y + 84, 10, 12);
+}
+function drawSuitcaseProp(x, y, s) {
+  ctx.fillStyle = '#6d4423'; rr(x, y, 130 * s, 78 * s, 8); ctx.fill();
+  ctx.strokeStyle = '#3d2412'; ctx.lineWidth = 3; rr(x, y, 130 * s, 78 * s, 8); ctx.stroke();
+  ctx.strokeStyle = '#2c1a0c'; ctx.lineWidth = 2;
+  line(x + 22 * s, y, x + 22 * s, y + 78 * s); ctx.stroke();
+  line(x + 108 * s, y, x + 108 * s, y + 78 * s); ctx.stroke();
+  line(x, y + 39 * s, x + 130 * s, y + 39 * s); ctx.stroke();
+  // gembok kuningan di tengah
+  ctx.fillStyle = '#c9a24a'; rr(x + 55 * s, y + 28 * s, 20 * s, 22 * s, 3); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x + 65 * s, y + 28 * s, 8 * s, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#241a05'; ell(x + 65 * s, y + 38 * s, 3 * s, 3 * s); ctx.fill();
+}
+function drawRatna(x, y, s, t) {
+  // Perempuan berselendang memegang lentera — figur jelas, ~260px
+  const sway = Math.sin(t * 0.9) * 2;
+  // gaun panjang gelap
+  ctx.fillStyle = '#2e2438';
+  ctx.beginPath();
+  ctx.moveTo(x - 34 * s, y + 190 * s);
+  ctx.quadraticCurveTo(x - 30 * s, y + 60 * s, x - 12 * s, y + 34 * s);
+  ctx.lineTo(x + 12 * s, y + 34 * s);
+  ctx.quadraticCurveTo(x + 30 * s, y + 60 * s, x + 34 * s, y + 190 * s);
+  ctx.closePath(); ctx.fill();
+  // selendang merah marun
+  ctx.fillStyle = '#7a2430';
+  ctx.beginPath();
+  ctx.moveTo(x - 26 * s, y + 40 * s);
+  ctx.quadraticCurveTo(x, y + 22 * s, x + 26 * s, y + 40 * s);
+  ctx.quadraticCurveTo(x + 20 * s, y + 78 * s, x + 6 * s, y + 84 * s);
+  ctx.lineTo(x - 6 * s, y + 84 * s);
+  ctx.quadraticCurveTo(x - 20 * s, y + 78 * s, x - 26 * s, y + 40 * s);
+  ctx.closePath(); ctx.fill();
+  // lengan ke lentera
+  ctx.strokeStyle = '#2e2438'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round';
+  line(x + 12 * s, y + 62 * s, x + 46 * s + sway, y + 88 * s); ctx.stroke();
+  // kepala + sanggul
+  ctx.fillStyle = '#e8c39a'; ell(x, y + 12 * s, 15 * s, 17 * s); ctx.fill();
+  ctx.fillStyle = '#1c1410';
+  ell(x, y - 2 * s, 16 * s, 10 * s); ctx.fill();
+  ell(x + 2 * s, y - 12 * s, 8 * s, 7 * s); ctx.fill();
+  // wajah sederhana
+  ctx.fillStyle = '#1c1410';
+  ell(x - 5 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
+  ell(x + 6 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
+  // lentera di tangan
+  lanternGlow(x + 52 * s + sway, y + 104 * s, 70, 1);
+  ctx.fillStyle = '#3a2c14'; rr(x + 44 * s + sway, y + 90 * s, 16 * s, 26 * s, 3); ctx.fill();
+  ctx.fillStyle = '#ffd98a'; rr(x + 47 * s + sway, y + 95 * s, 10 * s, 16 * s, 2); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x + 52 * s + sway, y + 90 * s, 6 * s, Math.PI, 0); ctx.stroke();
+}
+function drawWindowFog(x, y, w, h) {
+  ctx.fillStyle = '#1a2036'; rr(x, y, w, h, 6); ctx.fill();
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, '#2c3554'); g.addColorStop(0.6, '#5a6a94'); g.addColorStop(1, '#8b9bbf');
+  ctx.fillStyle = g; rr(x + 6, y + 6, w - 12, h - 12, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(220,228,248,0.5)';
+  ell(x + w * 0.3, y + h * 0.6, 60, 22); ctx.fill();
+  ell(x + w * 0.7, y + h * 0.35, 70, 26); ctx.fill();
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 6; rr(x, y, w, h, 6); ctx.stroke();
+  line(x + w / 2, y, x + w / 2, y + h); ctx.stroke();
+  line(x, y + h / 2, x + w, y + h / 2); ctx.stroke();
+}
+
+/* ---------------- Scene: Ruang Tunggu ---------------- */
+function drawWaiting(dt) {
+  paintWall('#1b1b38', '#12122a');
+  paintFloor(560, '#3a2a1a', '#241a10');
+  // jendela berkabut
+  drawWindowFog(700, 110, 160, 200);
+  // jam dinding 23:45
+  ctx.fillStyle = '#2a1f10'; rr(548, 58, 154, 154, 10); ctx.fill();
+  drawClockFace(625, 135, 58);
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('23:45', 625, 235);
+  // loket tiket (kiri)
+  ctx.fillStyle = '#2c2114'; rr(90, 190, 170, 220, 8); ctx.fill();
+  ctx.fillStyle = '#4a3a22'; rr(104, 204, 142, 90, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(200,210,240,0.25)'; rr(104, 204, 142, 90, 4); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3; rr(90, 190, 170, 220, 8); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 16px Georgia'; ctx.fillText('LOKET', 175, 330);
+  ctx.fillStyle = '#c9a24a'; ctx.font = '13px Georgia'; ctx.fillText('TERKUNCI', 175, 352);
+  ctx.fillStyle = '#8a6d3b'; ctx.fillRect(160, 372, 30, 14);
+  // papan pengumuman
+  ctx.fillStyle = '#4a3018'; rr(1080, 120, 130, 170, 6); ctx.fill();
+  ctx.fillStyle = '#f2e8d5'; rr(1090, 132, 110, 146, 3); ctx.fill();
+  ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'left';
+  ctx.fillText('KERETA', 1098, 152); ctx.fillText('TERAKHIR', 1098, 166);
+  ctx.fillText('00:00', 1098, 182);
+  ctx.fillStyle = '#7a1f1f'; ctx.font = '11px Georgia';
+  ctx.fillText('Peron 4', 1098, 202); ctx.fillText('Kabut tebal', 1098, 216);
+  ctx.fillText('Hati-hati', 1098, 230);
+  // bangku + koper + tiket
+  drawBench(300, 430, 260);
+  if (!state.flags.suitcaseOpen) drawSuitcaseProp(480, 430, 1);
+  else {
+    ctx.fillStyle = '#4a3018'; rr(480, 470, 130, 40, 6); ctx.fill();
+    ctx.fillStyle = '#ffd98a'; ctx.font = '13px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('Koper terbuka', 545, 495);
+  }
+  if (!state.flags.ticketFound) {
+    ctx.save(); ctx.translate(360, 448); ctx.rotate(-0.2);
+    ctx.fillStyle = '#f2e8d5'; ctx.fillRect(-16, -8, 32, 16);
+    ctx.fillStyle = '#7a1f1f'; ctx.font = 'bold 9px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('4·7·2', 0, 3); ctx.restore();
+  }
+  // papan lantai longgar (tersembunyi, kilau halus bila sudah dibuka)
+  if (state.flags.floorboardOpen) {
+    ctx.fillStyle = '#1c1410'; ctx.fillRect(640, 560, 120, 10);
+    ctx.fillStyle = '#ffd98a'; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('“Halimun, 1928”', 700, 588);
+  }
+  // Ratna di dekat jendela
+  drawRatna(945, 300, 1, state.time);
+  // lentera amber di atas meja kecil
+  lanternGlow(190, 470, 90, 0.8);
+  ctx.fillStyle = '#3a2c14'; ctx.fillRect(180, 470, 20, 40);
+  ctx.fillStyle = '#ffd98a'; ell(190, 462, 9, 12); ctx.fill();
+  // pintu navigasi
+  drawNavDoor(1150, 300, '→', 'PERON');
+  drawNavDoor(10, 300, '←', 'KANTOR');
+}
+function drawNavDoor(x, y, arrow, label) {
+  ctx.fillStyle = 'rgba(20,20,44,0.85)'; rr(x, y, 110, 120, 10); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(x, y, 110, 120, 10); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText(arrow, x + 55, y + 58);
+  ctx.font = 'bold 13px Georgia'; ctx.fillText(label, x + 55, y + 92);
+}
+
+/* ---------------- Scene: Peron ---------------- */
+function drawPlatform(dt) {
+  paintWall('#141428', '#0c0c20');
+  // langit berkabut di atas rel
+  const g = ctx.createLinearGradient(0, 0, 0, 420);
+  g.addColorStop(0, '#232c4a'); g.addColorStop(0.7, '#4a5578'); g.addColorStop(1, '#7d8aa8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 420);
+  paintFloor(420, '#3d3a38', '#232120');
+  // rel menghilang ke kabut
+  ctx.strokeStyle = '#8a8f9e'; ctx.lineWidth = 6;
+  line(430, 720, 600, 430); ctx.stroke();
+  line(850, 720, 680, 430); ctx.stroke();
+  ctx.strokeStyle = '#5a4a28'; ctx.lineWidth = 5;
+  for (let i = 0; i < 7; i++) {
+    const p = i / 7, y = 720 - p * 290, x1 = 430 + p * 170, x2 = 850 - p * 170;
+    line(x1, y, x2, y); ctx.stroke();
+  }
+  // cahaya depan kereta bila tiba (digambar lebih dulu agar tiang & tuas tetap di depan)
+  if (state.flags.trainArrived) {
+    const pulse = 0.75 + Math.sin(state.time * 2.4) * 0.25;
+    const hg = ctx.createRadialGradient(640, 340, 4, 640, 340, 150);
+    hg.addColorStop(0, 'rgba(255,240,180,' + (0.95 * pulse) + ')');
+    hg.addColorStop(0.4, 'rgba(255,210,100,' + (0.4 * pulse) + ')');
+    hg.addColorStop(1, 'rgba(255,210,100,0)');
+    ctx.fillStyle = hg; ell(640, 340, 150, 150); ctx.fill();
+    ctx.fillStyle = 'rgba(30,32,52,0.9)'; rr(490, 305, 300, 75, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,140,0.95)';
+    for (let i = 0; i < 4; i++) ctx.fillRect(512 + i * 70, 322, 40, 26);
+    ctx.fillStyle = '#fff8d0'; ell(598, 340, 14, 14); ctx.fill(); ell(682, 340, 14, 14); ctx.fill();
+  }
+  // papan jadwal
+  ctx.fillStyle = '#2c2114'; rr(180, 150, 140, 180, 6); ctx.fill();
+  ctx.fillStyle = '#f2e8d5'; rr(190, 162, 120, 156, 3); ctx.fill();
+  ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'left';
+  ctx.fillText('JADWAL', 198, 182); ctx.fillText('21:30 ✕', 198, 206);
+  ctx.fillStyle = '#7a1f1f'; ctx.fillText('00:00 ★', 198, 228);
+  ctx.fillStyle = '#1c1c34'; ctx.font = '11px Georgia';
+  ctx.fillText('HALIMUN →', 198, 250); ctx.fillText('BANDUNG', 198, 266);
+  ctx.fillText('Peron 4', 198, 288);
+  // tiang sinyal + lampu
+  ctx.fillStyle = '#23232e'; ctx.fillRect(632, 90, 16, 300);
+  ctx.fillStyle = '#1a1a24'; rr(596, 66, 88, 60, 8); ctx.fill();
+  const lampOn = state.flags.signalGreen;
+  const lampCol = lampOn ? '#39ff6a' : '#ff3b30';
+  const glow = ctx.createRadialGradient(640, 96, 2, 640, 96, lampOn ? 90 : 46);
+  glow.addColorStop(0, lampOn ? 'rgba(80,255,120,0.95)' : 'rgba(255,60,50,0.8)');
+  glow.addColorStop(1, 'rgba(255,60,50,0)');
+  ctx.fillStyle = glow; ell(640, 96, lampOn ? 90 : 46, lampOn ? 90 : 46); ctx.fill();
+  ctx.fillStyle = lampCol; ell(640, 96, 20, 20); ctx.fill();
+  ctx.strokeStyle = '#0c0c14'; ctx.lineWidth = 3; ell(640, 96, 20, 20); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText(lampOn ? 'HIJAU' : 'MERAH', 640, 150);
+  // tiga tuas
+  const leverX = [535, 625, 715];
+  const posY = { 1: 350, 2: 320, 3: 290 };
+  leverX.forEach((lx, i) => {
+    const py = posY[state.levers[i]];
+    ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    line(lx, 380, lx + (state.levers[i] === 3 ? -14 : state.levers[i] === 1 ? 14 : 0), py); ctx.stroke();
+    ctx.fillStyle = state.flags.leverBoxOpen ? '#c9a24a' : '#6a5a3a';
+    ell(lx + (state.levers[i] === 3 ? -14 : state.levers[i] === 1 ? 14 : 0), py, 11, 11); ctx.fill();
+    ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 13px Georgia';
+    ctx.fillText('' + (i + 1), lx, 400);
+    ctx.font = '11px Georgia';
+    ctx.fillText(state.levers[i] === 3 ? 'ATAS' : state.levers[i] === 2 ? 'TENG' : 'BAWAH', lx, 416);
+  });
+  // kotak tuas
+  ctx.fillStyle = state.flags.leverBoxOpen ? '#4a3a1c' : '#2c2114';
+  rr(500, 430, 250, 60, 8); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(500, 430, 250, 60, 8); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 14px Georgia';
+  ctx.fillText(state.flags.leverBoxOpen ? 'KOTAK TUAS — TERBUKA' : 'KOTAK TUAS — TERKUNCI', 625, 452);
+  ctx.font = '12px Georgia'; ctx.fillStyle = '#c9c9d8';
+  ctx.fillText('Tuas 1 · Tuas 2 · Tuas 3', 625, 472);
+  // bangku peron + gerobak
+  drawBench(900, 300, 170);
+  ctx.fillStyle = '#4a3a22'; rr(880, 430, 190, 60, 8); ctx.fill();
+  ctx.fillStyle = '#6d4a2a'; ctx.fillRect(900, 400, 150, 30);
+  ctx.fillStyle = '#1c1c34'; ell(910, 500, 14, 14); ctx.fill(); ell(1040, 500, 14, 14); ctx.fill();
+  ctx.fillStyle = '#7a5a34'; rr(920, 380, 60, 22, 4); ctx.fill();
+  drawNavDoor(10, 300, '←', 'TUNGGU');
+  drawRain(dt);
+}
+
+/* ---------------- Scene: Ruang Kepala Stasiun ---------------- */
+function drawOffice(dt) {
+  paintWall('#20203c', '#14142a');
+  paintFloor(540, '#3a2a1a', '#241a10');
+  // peta dinding
+  ctx.fillStyle = '#2c2114'; rr(880, 110, 220, 180, 6); ctx.fill();
+  ctx.fillStyle = '#e8dcc0'; rr(890, 120, 200, 160, 3); ctx.fill();
+  ctx.strokeStyle = '#7a1f1f'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(900, 260); ctx.quadraticCurveTo(960, 180, 1000, 200);
+  ctx.quadraticCurveTo(1040, 220, 1080, 150); ctx.stroke();
+  ctx.fillStyle = '#7a1f1f'; ell(1000, 200, 6, 6); ctx.fill();
+  ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 12px Georgia'; ctx.textAlign = 'left';
+  ctx.fillText('HALIMUN ★', 940, 230); ctx.fillText('BANDUNG', 1020, 140);
+  ctx.font = '11px Georgia'; ctx.fillText('Jalur Priangan', 900, 140);
+  // lemari arsip
+  ctx.fillStyle = '#3a2c1a'; rr(150, 180, 140, 280, 6); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(150, 180, 140, 280, 6); ctx.stroke();
+  for (let i = 0; i < 3; i++) { line(150, 260 + i * 70, 290, 260 + i * 70); ctx.stroke(); }
+  ctx.fillStyle = '#ffd98a'; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('ARSIP 1928–2026', 220, 200);
+  // gantungan mantel + topi
+  ctx.strokeStyle = '#2c2114'; ctx.lineWidth = 6; line(1175, 180, 1175, 420); ctx.stroke();
+  line(1140, 200, 1210, 200); ctx.stroke();
+  ctx.fillStyle = '#2e2438';
+  ctx.beginPath(); ctx.moveTo(1140, 210); ctx.lineTo(1175, 240); ctx.lineTo(1210, 210);
+  ctx.lineTo(1200, 340); ctx.lineTo(1150, 340); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1c1410'; ell(1175, 168, 26, 8); ctx.fill(); ctx.fillRect(1158, 148, 34, 20);
+  // meja kerja
+  ctx.fillStyle = '#4a3018'; rr(380, 420, 420, 26, 4); ctx.fill();
+  ctx.fillStyle = '#3a2812';
+  ctx.fillRect(396, 446, 16, 80); ctx.fillRect(768, 446, 16, 80);
+  // laci (tersembunyi)
+  ctx.fillStyle = state.flags.drawerOpen ? '#2c2114' : '#5a3d22';
+  rr(560, 446, 110, 50, 4); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(560, 446, 110, 50, 4); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ell(615, 471, 5, 5); ctx.fill();
+  if (state.flags.drawerOpen) {
+    ctx.fillStyle = '#f2e8d5'; rr(570, 452, 90, 38, 2); ctx.fill();
+    ctx.fillStyle = '#7a1f1f'; ctx.font = '9px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('ATAS · BAWAH', 615, 466); ctx.fillText('TENGAH', 615, 480);
+  }
+  // mesin telegraf di atas meja
+  ctx.fillStyle = '#1c1c24'; rr(480, 300, 220, 120, 8); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(480, 300, 220, 120, 8); ctx.stroke();
+  ctx.fillStyle = '#f2e8d5'; rr(500, 316, 180, 52, 3); ctx.fill();
+  ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText(state.flags.telegraphRead ? 'TIGA · SATU · DUA' : '— · — · —', 590, 338);
+  ctx.font = '11px Georgia'; ctx.fillText(state.flags.telegraphRead ? 'pesan tercetak' : 'menunggu pesan…', 590, 356);
+  // kunci telegraf + kabel
+  ctx.fillStyle = '#c9a24a'; rr(560, 380, 60, 14, 4); ctx.fill();
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(700, 360); ctx.quadraticCurveTo(760, 300, 780, 380); ctx.stroke();
+  // lentera meja
+  lanternGlow(760, 380, 80, 0.7);
+  ctx.fillStyle = '#ffd98a'; ell(760, 380, 8, 11); ctx.fill();
+  // lampu gantung
+  lanternGlow(640, 60, 120, 0.5);
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 3; line(640, 0, 640, 44); ctx.stroke();
+  ctx.fillStyle = '#ffd98a'; ell(640, 56, 12, 16); ctx.fill();
+  drawNavDoor(10, 300, '←', 'TUNGGU');
+}
+
+/* ---------------- Render loop ---------------- */
+let lastT = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016);
+  lastT = ts; state.time += dt;
+  // fade transisi antar scene
+  if (state.fadeDir === 1) {
+    state.fade += dt * 2.2;
+    if (state.fade >= 1) { state.fade = 1; state.scene = state.fadeTarget; state.fadeDir = -1; $('scene-label').textContent = t('scene_' + state.scene); }
+  } else if (state.fadeDir === -1) {
+    state.fade -= dt * 2.2;
+    if (state.fade <= 0) { state.fade = 0; state.fadeDir = 0; }
+  }
+  ctx.clearRect(0, 0, W, H);
+  if (state.scene === 'waiting') drawWaiting(dt);
+  else if (state.scene === 'platform') drawPlatform(dt);
+  else drawOffice(dt);
+  if (state.scene !== 'platform') drawFog(dt);
+  else drawFog(dt);
+  drawHotspotMarks();
+  if (state.fade > 0) {
+    ctx.fillStyle = 'rgba(205,215,240,' + (state.fade * 0.95) + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+  requestAnimationFrame(frame);
+}
+function drawHotspotMarks() {
+  const tip = $('hotspot-tip');
+  const showLabels = state.showAllLabels;
+  hotspotsHere().forEach(h => {
+    if (h.hidden && !showLabels) return;
+    const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+    const isHover = state.hover === h.id;
+    if (isHover || showLabels) {
+      ctx.save();
+      ctx.strokeStyle = isHover ? 'rgba(255,217,138,0.95)' : 'rgba(255,217,138,0.45)';
+      ctx.lineWidth = isHover ? 3 : 2;
+      ctx.setLineDash([8, 6]);
+      rr(h.x, h.y, h.w, h.h, 10); ctx.stroke();
+      ctx.restore();
+      // label di atas hotspot
+      ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center';
+      const label = h.label();
+      const tw = ctx.measureText(label).width + 18;
+      const lx = clamp(cx, tw / 2 + 4, W - tw / 2 - 4), ly = Math.max(52, h.y - 10);
+      ctx.fillStyle = 'rgba(10,10,26,0.9)'; rr(lx - tw / 2, ly - 20, tw, 24, 6); ctx.fill();
+      ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1; rr(lx - tw / 2, ly - 20, tw, 24, 6); ctx.stroke();
+      ctx.fillStyle = '#ffe9b8'; ctx.fillText(label, lx, ly - 3);
+    } else {
+      // titik denyut halus — hotspot terlihat bisa dipakai
+      const pulse = 0.55 + Math.sin(state.time * 2 + cx) * 0.3;
+      ctx.save(); ctx.globalAlpha = pulse;
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 12);
+      g.addColorStop(0, 'rgba(255,220,130,0.95)'); g.addColorStop(1, 'rgba(255,180,50,0)');
+      ctx.fillStyle = g; ell(cx, cy, 12, 12); ctx.fill();
+      ctx.restore();
+    }
+  });
+  // tooltip mengikuti kursor
+  if (state.hover) {
+    const h = hotspotsHere().find(x => x.id === state.hover);
+    if (h) {
+      const r = canvas.getBoundingClientRect();
+      const sx = r.width / W, sy = r.height / H;
+      tip.style.display = 'block';
+      tip.style.left = ((h.x + h.w / 2) * sx) + 'px';
+      tip.style.top = (h.y * sy) + 'px';
+      tip.textContent = h.label();
+    }
+  } else tip.style.display = 'none';
+}
+
+/* ---------------- Input mouse ---------------- */
+function toGameCoords(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+canvas.addEventListener('mousemove', e => {
+  const p = toGameCoords(e);
+  const h = hotspotAt(p.x, p.y);
+  state.hover = h ? h.id : null;
+  canvas.style.cursor = h ? 'pointer' : 'default';
+});
+canvas.addEventListener('mouseleave', () => { state.hover = null; });
+canvas.addEventListener('click', e => {
+  if (state.dialogOpen) return; // dialog ditutup lewat kotaknya sendiri
+  const p = toGameCoords(e);
+  const h = hotspotAt(p.x, p.y);
+  if (!h) { state.selected = null; renderInventory(); return; }
+  // memakai item terpilih pada hotspot
+  if (state.selected) {
+    const used = useItemOn(state.selected, h.id);
+    state.selected = null; renderInventory();
+    if (used) return;
+  }
+  h.action();
+});
+function useItemOn(item, hotspotId) {
+  if (item === 'key' && hotspotId === 'leverbox') { openLeverBox(); return true; }
+  if (item === 'lantern' && hotspotId === 'window') {
+    say(t('narrator'), state.lang === 'id'
+      ? 'Cahaya lenteramu menembus kabut sesaat — tapi di luar hanya ada putih yang bergulung.'
+      : 'Your lantern light pierces the fog for a moment — but outside there is only rolling white.');
+    return true;
+  }
+  if (item === 'ticket' && hotspotId === 'loket') {
+    say(t('narrator'), state.lang === 'id'
+      ? 'Loket tetap terkunci. Tiket ini bukan untuk loket — ini petunjuk.'
+      : 'The office stays locked. This ticket is not for the office — it is a clue.');
+    return true;
+  }
+  if (item === 'letter' && (hotspotId === 'ratna')) {
+    say(t('ratna'), state.lang === 'id'
+      ? '“Surat dari Kepala Stasiun… jadi ia memang pergi ke kabut untuk memeriksa rel. Semoga ia kembali sebelum kereta datang.”'
+      : '“A letter from the Station Master… so he really did go into the fog to check the rails. I hope he returns before the train comes.”');
+    return true;
+  }
+  return false;
+}
+
+/* ---------------- Preset screenshot (?shot=...) ---------------- */
+function applyShot(shot) {
+  state.showAllLabels = true;
+  if (shot === 'cover') {
+    state.scene = 'waiting';
+    giveItem('ticket');
+    say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam sudah berhenti di 23:45… tapi kereta itu pasti datang. Ia selalu datang.”');
+  } else if (shot === 'office') {
+    state.scene = 'office';
+    giveItem('ticket');
+    state.flags.telegraphRead = true;
+    addJournal('Pesan Telegraf', 'Mesin mencetak berulang: “TIGA … SATU … DUA.” Tiga — satu — dua. Itu urutan tuas sinyal.');
+    addJournal('Tiket Sobek', '“Peron 4, Kursi 7, Gerbong 2.” Tiga angka: 4 — 7 — 2. Mungkin kode sesuatu?');
+    // dialog telegraf terlihat, scene kantor tetap kelihatan (bukan panel jurnal)
+    say(t('telegraph'), 'Mesin telegraf berdetak pelan, lalu mencetak selembar kertas: “TIGA … SATU … DUA. — TIGA … SATU … DUA.”');
+    say(t('narrator'), 'Tiga — satu — dua. Pesan itu tercatat di jurnalmu. Pasti ini urutan tuas di peron.');
+  } else if (shot === 'platform') {
+    state.scene = 'platform';
+    giveItem('ticket'); giveItem('key'); giveItem('letter');
+    state.flags.suitcaseOpen = true; state.flags.leverBoxOpen = true;
+    state.selected = 'key';
+    state.levers = [1, 1, 1];
+    renderInventory();
+  } else if (shot === 'finale') {
+    state.scene = 'platform';
+    giveItem('ticket'); giveItem('key'); giveItem('letter');
+    state.flags.suitcaseOpen = true; state.flags.leverBoxOpen = true;
+    state.flags.signalGreen = true; state.flags.trainArrived = true;
+    state.levers = [3, 1, 2];
+    renderInventory();
+    $('finale-text').textContent = t('finaleText');
+    $('finale-title').textContent = t('finaleTitle');
+    $('finale-btn').textContent = t('finaleBtn');
+    $('finale').classList.remove('hidden');
+  }
+  $('scene-label').textContent = t('scene_' + state.scene);
+}
+
+/* ---------------- Init ---------------- */
+function init() {
+  applyLang();
+  renderInventory();
+  renderJournal();
+  $('scene-label').textContent = t('scene_waiting');
+  const params = new URLSearchParams(location.search);
+  const shot = params.get('shot');
+  if (shot) applyShot(shot);
+  else {
+    say(t('narrator'), 'Stasiun Halimun, 23:45. Kabut menelan rel, jam dinding berhenti, dan kereta terakhir berangkat pukul 00:00. Nyalakan lampu sinyal hijau — lalu naiklah.');
+  }
+  requestAnimationFrame(frame);
+}
+init();

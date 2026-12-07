@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stasiun Kabut: Kereta Terakhir</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <div id="topbar">
+    <div id="title">STASIUN KABUT <span>· Kereta Terakhir · 23:45</span></div>
+    <div id="topbtns">
+      <button id="btn-journal" type="button">📖 Catatan</button>
+      <button id="btn-hint" type="button">💡 Petunjuk</button>
+      <button id="btn-lang" type="button">EN</button>
+      <button id="btn-sound" type="button">🔊 Suara: Nyala</button>
+    </div>
+  </div>
+
+  <div id="scene-label"></div>
+  <div id="hotspot-tip"></div>
+
+  <div id="dialog" class="hidden">
+    <div id="dialog-speaker">Narasi</div>
+    <div id="dialog-text"></div>
+    <div id="dialog-next">▼ klik untuk lanjut</div>
+  </div>
+
+  <div id="inventory">
+    <div id="inv-label">Tas</div>
+    <div id="inv-items"></div>
+    <div id="inv-hint">Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa</div>
+  </div>
+
+  <div id="modal" class="hidden">
+    <div id="modal-box">
+      <div id="modal-title"></div>
+      <div id="modal-body"></div>
+      <div id="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="journal-panel" class="hidden">
+    <div id="journal-box">
+      <div id="journal-title">📖 Catatan Perjalanan</div>
+      <div id="journal-body"></div>
+      <button id="journal-close" type="button">Tutup</button>
+    </div>
+  </div>
+
+  <div id="finale" class="hidden">
+    <div id="finale-box">
+      <div id="finale-title">🚂 KERETA TERAKHIR TIBA</div>
+      <div id="finale-text"></div>
+      <button id="finale-btn" type="button">Naik Kereta →</button>
+    </div>
+  </div>
+
+  <div id="victory" class="hidden">
+    <div id="victory-box">
+      <div id="victory-title">✦ SELAMAT ✦</div>
+      <div id="victory-text"></div>
+      <div id="victory-sub"></div>
+      <button id="victory-restart" type="button">Main Lagi</button>
+    </div>
+  </div>
+</div>
+<script src="main.js"></script>
+<noscript><p style="color:#fff;text-align:center">Game ini membutuhkan JavaScript.</p></noscript>
+</body>
+</html>

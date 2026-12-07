@@ -1,0 +1,139 @@
+/* Stasiun Kabut: Kereta Terakhir — gaya painted atmosferik, tanpa font eksternal */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0a0a18; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f2e8d5;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+#stage {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+  background: #101024;
+  box-shadow: 0 0 60px rgba(0,0,0,.8);
+}
+#game { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+  background: linear-gradient(rgba(8,8,20,.85), rgba(8,8,20,0));
+  pointer-events: none;
+}
+#title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #ffd98a;
+  text-shadow: 0 2px 6px #000; }
+#title span { font-size: 13px; letter-spacing: 1px; color: #b9c4e8; font-weight: normal; }
+#topbtns { display: flex; gap: 8px; pointer-events: auto; }
+button {
+  font-family: Georgia, serif; font-size: 14px; cursor: pointer;
+  background: rgba(28,28,58,.92); color: #ffe9b8;
+  border: 1px solid #8a6d3b; border-radius: 6px; padding: 7px 12px;
+}
+button:hover { background: rgba(58,44,18,.95); border-color: #ffd98a; }
+button.selected { background: #8a6d3b; color: #fff; box-shadow: 0 0 12px #ffcf6e; }
+
+#scene-label {
+  position: absolute; top: 54px; left: 14px;
+  font-size: 15px; font-style: italic; color: #cfd8f5;
+  text-shadow: 0 1px 4px #000; pointer-events: none;
+}
+#hotspot-tip {
+  position: absolute; display: none; pointer-events: none;
+  background: rgba(10,10,26,.92); border: 1px solid #ffd98a; border-radius: 5px;
+  color: #ffe9b8; font-size: 14px; padding: 4px 10px; z-index: 5;
+  transform: translate(-50%, -130%); white-space: nowrap;
+}
+
+#dialog {
+  position: absolute; left: 4%; right: 4%; bottom: 118px;
+  background: rgba(12,12,30,.93); border: 1px solid #8a6d3b; border-radius: 10px;
+  padding: 14px 18px 10px; box-shadow: 0 6px 30px rgba(0,0,0,.7); cursor: pointer; z-index: 6;
+}
+#dialog-speaker { color: #ffd98a; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; }
+#dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; }
+#dialog-next { text-align: right; font-size: 12px; color: #9aa7d0; font-style: italic; }
+
+#inventory {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: linear-gradient(rgba(10,10,24,0), rgba(8,8,20,.95) 30%);
+  z-index: 4;
+}
+#inv-label { font-size: 14px; color: #b9c4e8; letter-spacing: 2px; writing-mode: vertical-rl;
+  transform: rotate(180deg); }
+#inv-items { display: flex; gap: 10px; flex: 1; }
+.inv-slot {
+  width: 78px; height: 78px; border: 2px solid #5a4a28; border-radius: 10px;
+  background: rgba(30,28,52,.9); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px;
+}
+.inv-slot:hover { border-color: #ffd98a; }
+.inv-slot.selected { border-color: #ffd98a; box-shadow: 0 0 14px #ffcf6e; background: rgba(80,60,20,.9); }
+.inv-slot canvas { width: 40px; height: 40px; }
+.inv-slot .inv-name { font-size: 11px; color: #ffe9b8; text-align: center; line-height: 1.15; }
+#inv-hint { font-size: 12px; color: #8d97bd; max-width: 210px; line-height: 1.4; font-style: italic; }
+
+.hidden { display: none !important; }
+
+#modal, #journal-panel, #finale, #victory {
+  position: absolute; inset: 0; background: rgba(5,5,16,.72);
+  display: flex; align-items: center; justify-content: center; z-index: 10;
+}
+#modal-box, #journal-box, #finale-box, #victory-box {
+  width: min(620px, 88%); background: #14142c; border: 2px solid #8a6d3b;
+  border-radius: 14px; padding: 24px 26px; box-shadow: 0 10px 50px #000;
+}
+#modal-title, #journal-title, #finale-title, #victory-title {
+  font-size: 21px; color: #ffd98a; letter-spacing: 1px; margin-bottom: 12px; text-align: center;
+}
+#modal-body, #journal-body, #finale-text, #victory-text {
+  font-size: 16px; line-height: 1.6; color: #f2e8d5;
+}
+#modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+#journal-body { max-height: 300px; overflow-y: auto; }
+#journal-body .j-entry { border-left: 3px solid #ffd98a; padding: 6px 10px; margin-bottom: 10px;
+  background: rgba(255,217,138,.06); }
+#journal-body .j-entry b { color: #ffd98a; }
+#journal-close { margin-top: 14px; display: block; margin-left: auto; margin-right: auto; }
+#finale-btn, #victory-restart { margin-top: 18px; display: block; margin-left: auto; margin-right: auto;
+  font-size: 17px; padding: 10px 22px; }
+/* Finale: banner bawah supaya lampu hijau + cahaya kereta tetap terlihat */
+#finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 128px; }
+#finale-box { width: min(680px, 90%); }
+#victory-sub { text-align: center; margin-top: 10px; color: #b9c4e8; font-style: italic; }
+#victory-title { font-size: 30px; }
+
+/* Penanda hotspot berdenyut di atas canvas (dipakai mode screenshot) */
+.hotspot-dot {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4, #ffb52e 60%, transparent 75%);
+  box-shadow: 0 0 12px 3px rgba(255, 190, 60, .8);
+  pointer-events: none; z-index: 3; transform: translate(-50%, -50%);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
+
+@media (max-width: 700px) {
+  #title { font-size: 14px; }
+  #dialog-text { font-size: 14px; }
+  .inv-slot { width: 60px; height: 60px; }
+  #inv-hint { display: none; }
+}
+
+/* Kombinasi gembok: tiga roda kuningan */
+.dials { display: flex; gap: 22px; justify-content: center; margin: 16px 0 6px; }
+.dial { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dial button { font-size: 18px; padding: 2px 14px; line-height: 1; }
+.dial .dial-num {
+  width: 64px; height: 64px; border: 2px solid #c9a24a; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4d98a, #8a6d2b 70%);
+  color: #241a05; font-size: 32px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-note { text-align: center; color: #b9c4e8; font-style: italic; font-size: 14px; margin-top: 8px; }
+.lever-row { display: flex; gap: 26px; justify-content: center; margin: 14px 0; }
+.lever-btn { text-align: center; }
+.lever-btn .lever-pos { font-size: 13px; color: #ffd98a; margin-top: 4px; }
