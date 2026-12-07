@@ -115,6 +115,8 @@ const state = {
   hover: null,                // hotspot id di bawah kursor
   mouse: { x: 0, y: 0 },      // posisi kursor dalam koordinat game (1280x720)
   hintGlow: false,            // sorot halus semua hotspot (tombol Petunjuk)
+  tapGlow: 0,                 // glow ketuk sesaat 1..0 (~0,7 detik) — umpan balik sentuhan di HP
+  tapGlowId: null,            // hotspot id yang terakhir diketuk
   trainT: 0,                  // progres kereta mendekat 0..1
   trainApproaching: false,    // kereta sedang mendekat di peron
   signalFlash: 0,             // kilat lampu sinyal 1..0 (~1,2 detik) saat berubah hijau
@@ -1129,10 +1131,11 @@ function frame(ts) {
     state.trainT = Math.min(1, state.trainT + dt / 4.5);
     if (state.trainT >= 1) arriveTrain();
   }
-  // peluruhan animasi interaksi (kilat sinyal, tutup koper, kertas laci)
+  // peluruhan animasi interaksi (kilat sinyal, tutup koper, kertas laci, glow ketuk)
   if (state.signalFlash > 0) state.signalFlash = Math.max(0, state.signalFlash - dt / 1.2);
   if (state.suitcaseAnim > 0) state.suitcaseAnim = Math.max(0, state.suitcaseAnim - dt / 0.8);
   if (state.drawerAnim > 0) state.drawerAnim = Math.max(0, state.drawerAnim - dt / 0.8);
+  if (state.tapGlow > 0) state.tapGlow = Math.max(0, state.tapGlow - dt / 0.7);
   ctx.clearRect(0, 0, W, H);
   if (state.scene === 'waiting') drawWaiting(dt);
   else if (state.scene === 'platform') drawPlatform(dt);
@@ -1153,10 +1156,13 @@ function drawHotspotMarks() {
     if (h.hidden && !glowAll) return;
     const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
     const isHover = state.hover === h.id;
-    if (isHover || glowAll) {
-      // halo radial lembut SAJA — tanpa stroke kotak apa pun di batas hotspot
+    // glow ketuk sesaat (HP): halo yang sama, memudar 0,7 detik
+    const tapA = (state.tapGlowId === h.id && state.tapGlow > 0) ? 0.5 * state.tapGlow : 0;
+    if (isHover || glowAll || tapA > 0) {
+      // halo radial lembut SAJA — tanpa stroke kotak apa pun di batas hotspot.
+      // Alpha diperkuat (hover 0,50 / petunjuk 0,30) supaya jelas terlihat di scene gelap.
       const R = Math.max(h.w, h.h) * 0.75 + 18;
-      const a = isHover ? 0.38 : 0.22;
+      const a = Math.max(isHover ? 0.5 : 0, glowAll ? 0.3 : 0, tapA);
       const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
       g.addColorStop(0, 'rgba(255,205,110,' + a + ')');
       g.addColorStop(1, 'rgba(255,180,50,0)');
@@ -1199,7 +1205,14 @@ canvas.addEventListener('mousemove', e => {
   state.hover = h ? h.id : null;
   canvas.style.cursor = h ? 'pointer' : 'default';
 });
-canvas.addEventListener('mouseleave', () => { state.hover = null; });
+canvas.addEventListener('mouseleave', () => { state.hover = null; canvas.style.cursor = 'default'; });
+// Umpan balik ketuk (mouse & sentuhan): glow sesaat pada objek yang diketuk,
+// langsung saat jari/mouse menyentuh — tanpa menunggu aksi klik selesai.
+canvas.addEventListener('pointerdown', e => {
+  const p = toGameCoords(e);
+  const h = hotspotAt(p.x, p.y);
+  if (h) { state.tapGlowId = h.id; state.tapGlow = 1; }
+});
 canvas.addEventListener('click', e => {
   if (state.dialogOpen) return; // dialog ditutup lewat kotaknya sendiri
   const p = toGameCoords(e);

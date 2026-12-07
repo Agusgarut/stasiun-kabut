@@ -14,7 +14,7 @@ body {
   background: #101024;
   box-shadow: 0 0 60px rgba(0,0,0,.8);
 }
-#game { width: 100%; height: 100%; display: block; cursor: pointer; }
+#game { width: 100%; height: 100%; display: block; cursor: default; /* pointer HANYA saat di atas hotspot — diatur JS (mousemove), bukan CSS */ }
 
 #topbar {
   position: absolute; top: 0; left: 0; right: 0;
@@ -133,14 +133,16 @@ button.selected { background: #8a6d3b; color: #fff; box-shadow: 0 0 12px #ffcf6e
   #topbtns { gap: 6px; flex-wrap: nowrap; }
   #topbtns button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
   #scene-label { top: 58px; font-size: 13px; }
-  /* Dialog menempel di bawah stage portrait (bottom:0) — di atas inventaris,
-     bukan melayang menabrak topbar: stage portrait hanya ~219px, dialog
-     bottom:96px akan menutupi tombol atas. Saat dialog tampil, inventaris
-     memang tertutup sementara; begitu narasi habis, dialog hilang. */
-  #dialog { bottom: 0; left: 0; right: 0; border-radius: 12px 12px 0 0; padding: 10px 14px 8px; }
-  #dialog-text { font-size: 14px; min-height: 0; }
-  #dialog-speaker { font-size: 13px; }
-  #dialog-next { font-size: 11px; }
+  /* Dialog portrait duduk TEPAT di atas inventaris (bottom:84px = tinggi inventaris),
+     jadi inventaris tetap terlihat penuh saat narasi terbuka. Padding kanan 48px
+     supaya baris pertama teks tidak berjalan sampai ke bawah tombol ciutkan ▾.
+     Font diperbesar (teks 15px, pembicara 14px, "klik untuk lanjut" 12px) dan
+     tombol ▾ diperbesar jadi target sentuh 36px. */
+  #dialog { bottom: 84px; left: 0; right: 0; border-radius: 12px 12px 0 0; padding: 12px 48px 10px 16px; }
+  #dialog-text { font-size: 15px; line-height: 1.55; min-height: 0; }
+  #dialog-speaker { font-size: 14px; }
+  #dialog-next { font-size: 12px; }
+  #dialog-min { min-height: 36px; padding: 6px 12px; font-size: 16px; }
   #inventory { height: 84px; padding: 8px 10px; }
   .inv-slot { width: 56px; height: 56px; }
   #inv-label { display: none; }
