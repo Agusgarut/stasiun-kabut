@@ -1024,6 +1024,23 @@ function drawRatna(x, y, s, t) {
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(x + 52 * s + sway, y + 90 * s, 6 * s, Math.PI, 0); ctx.stroke();
 }
+function drawCloud(cx, cy, s) {
+  // awan lembut: gumpalan lingkaran bergradasi radial (tepi berbulu, memudar
+  // ke transparan), LEBIH TERANG dari langit — diterangi senja, bukan noda
+  // gelap. Satu gumpalan = 5 lingkaran tumpang tindih, bukan satu elips solid.
+  const puffs = [
+    [0, 0, 1.0], [-0.95, 0.18, 0.7], [0.95, 0.18, 0.75],
+    [-0.5, -0.28, 0.6], [0.5, -0.22, 0.65],
+  ];
+  for (const [dx, dy, r] of puffs) {
+    const px = cx + dx * 24 * s, py = cy + dy * 11 * s, pr = 15 * s * r;
+    const g = ctx.createRadialGradient(px, py, 0, px, py, pr);
+    g.addColorStop(0, 'rgba(240,205,170,0.55)');
+    g.addColorStop(1, 'rgba(240,205,170,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+  }
+}
 function drawWindowFog(x, y, w, h) {
   // flat vector: jendela malam — kaca bergradasi senja (navy ke oranye di bawah,
   // seperti referensi), kabut datar, lampu pelabuhan emas
@@ -1038,9 +1055,10 @@ function drawWindowFog(x, y, w, h) {
   ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2;
   line(x + 30, y + h - 34, x + 30, y + h - 62); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x + 32, y + h - 60); ctx.lineTo(x + 48, y + h - 36); ctx.lineTo(x + 32, y + h - 36); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = PAL.fogFlat;
-  ell(x + w * 0.3, y + h * 0.6, 60, 22); ctx.fill();
-  ell(x + w * 0.7, y + h * 0.35, 70, 26); ctx.fill();
+  // awan senja yang lembut (lebih terang dari langit, tepi berbulu) —
+  // BUKAN elips solid gelap: elips #223E56 sebelumnya dibaca sebagai noda
+  drawCloud(x + w * 0.3, y + h * 0.6, 0.9);
+  drawCloud(x + w * 0.7, y + h * 0.35, 1.0);
   // lampu-lampu pelabuhan di kejauhan: titik emas datar
   ctx.fillStyle = PAL.gold;
   ctx.fillRect(x + 22, y + h - 42, 6, 6);
