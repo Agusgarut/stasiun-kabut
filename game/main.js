@@ -114,9 +114,12 @@ const state = {
   dialogQueue: [], dialogOpen: false,
   hover: null,                // hotspot id di bawah kursor
   mouse: { x: 0, y: 0 },      // posisi kursor dalam koordinat game (1280x720)
-  hintGlow: false,            // sorot halus semua hotspot (tombol Petunjuk / mode screenshot)
+  hintGlow: false,            // sorot halus semua hotspot (tombol Petunjuk)
   trainT: 0,                  // progres kereta mendekat 0..1
   trainApproaching: false,    // kereta sedang mendekat di peron
+  signalFlash: 0,             // kilat lampu sinyal 1..0 (~1,2 detik) saat berubah hijau
+  suitcaseAnim: 0,            // animasi tutup koper terangkat 1..0 (~0,8 detik)
+  drawerAnim: 0,              // animasi kertas laci meluncur masuk 1..0 (~0,8 detik)
   fade: 0, fadeDir: 0, fadeTarget: null,
   time: 0,
 };
@@ -444,6 +447,7 @@ function openSuitcase() {
     if (dials[0] === 4 && dials[1] === 7 && dials[2] === 2) {
       sfx.unlock(); sfx.success();
       state.flags.suitcaseOpen = true;
+      state.suitcaseAnim = 1; // tutup terangkat + kilau emas
       giveItem('key'); giveItem('letter'); giveItem('padlock');
       addJournal(state.lang === 'id' ? 'Koper Terbuka' : 'Suitcase Opened',
         state.lang === 'id'
@@ -499,6 +503,7 @@ function openDrawer() {
   sfx.click();
   if (!state.flags.drawerOpen) {
     state.flags.drawerOpen = true;
+    state.drawerAnim = 1; // kertas laci meluncur masuk
     addJournal(state.lang === 'id' ? 'Catatan Kepala Stasiun' : 'Station Master’s Note',
       state.lang === 'id'
         ? '“Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
@@ -569,6 +574,7 @@ function pullLever(i) {
 function checkLevers() {
   if (state.levers[0] === 3 && state.levers[1] === 1 && state.levers[2] === 2) {
     state.flags.signalGreen = true;
+    state.signalFlash = 1; // kilat dramatis lampu hijau
     sfx.success();
     setTimeout(() => sfx.whistle(), 600);
     say(t('narrator'), t('leverRight'));
@@ -845,9 +851,22 @@ function drawWaiting(dt) {
   ctx.fillText('Hati-hati', 1098, 230);
   // bangku + koper + tiket
   drawBench(300, 430, 260);
+  // cahaya hangat pada gembok koper — hotspot terbaca dari objeknya, tanpa kotak
+  lanternGlow(545, 469, 70, 0.45);
   if (!state.flags.suitcaseOpen) drawSuitcaseProp(480, 430, 1);
   else {
     ctx.fillStyle = '#4a3018'; rr(480, 470, 130, 40, 6); ctx.fill();
+    // animasi tutup terangkat + kilau emas saat baru dibuka
+    if (state.suitcaseAnim > 0) {
+      const a = state.suitcaseAnim;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = '#6d4423'; rr(480, 470 - (1 - a) * 48, 130, 40, 6); ctx.fill();
+      const sg = ctx.createRadialGradient(545, 470, 4, 545, 470, 80);
+      sg.addColorStop(0, 'rgba(255,220,140,' + (0.55 * a) + ')');
+      sg.addColorStop(1, 'rgba(255,180,50,0)');
+      ctx.fillStyle = sg; ell(545, 470, 80, 80); ctx.fill();
+      ctx.restore();
+    }
     ctx.fillStyle = '#ffd98a'; ctx.font = '13px Georgia'; ctx.textAlign = 'center';
     ctx.fillText('Koper terbuka', 545, 495);
   }
@@ -957,6 +976,21 @@ function drawPlatform(dt) {
   ctx.strokeStyle = '#0c0c14'; ctx.lineWidth = 3; ell(640, 96, 20, 20); ctx.stroke();
   ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
   ctx.fillText(lampOn ? 'HIJAU' : 'MERAH', 640, 150);
+  // kilat dramatis saat lampu berubah hijau: cincin glow mengembang + kilat terang
+  if (state.signalFlash > 0) {
+    const f = state.signalFlash; // 1 -> 0 selama ~1,2 detik
+    const ringR = 26 + (1 - f) * 130;
+    ctx.save(); ctx.globalAlpha = f;
+    ctx.strokeStyle = 'rgba(190,255,200,0.95)'; ctx.lineWidth = 5;
+    ell(640, 96, ringR, ringR); ctx.stroke();
+    const fg = ctx.createRadialGradient(640, 96, 2, 640, 96, 120);
+    fg.addColorStop(0, 'rgba(220,255,220,' + (0.65 * f) + ')');
+    fg.addColorStop(1, 'rgba(120,255,140,0)');
+    ctx.fillStyle = fg; ell(640, 96, 120, 120); ctx.fill();
+    ctx.restore();
+  }
+  // cahaya hangat pada tuas — hotspot terbaca dari objeknya, tanpa kotak
+  lanternGlow(625, 335, 120, 0.35);
   // tiga tuas
   const leverX = [535, 625, 715];
   const posY = { 1: 350, 2: 320, 3: 290 };
@@ -971,14 +1005,10 @@ function drawPlatform(dt) {
     ctx.font = '11px Georgia';
     ctx.fillText(state.levers[i] === 3 ? 'ATAS' : state.levers[i] === 2 ? 'TENG' : 'BAWAH', lx, 416);
   });
-  // kotak tuas
+  // kotak tuas (tanpa teks status — statusnya lewat kotak dialog)
   ctx.fillStyle = state.flags.leverBoxOpen ? '#4a3a1c' : '#2c2114';
   rr(500, 430, 250, 60, 8); ctx.fill();
   ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(500, 430, 250, 60, 8); ctx.stroke();
-  ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 14px Georgia';
-  ctx.fillText(state.flags.leverBoxOpen ? 'KOTAK TUAS — TERBUKA' : 'KOTAK TUAS — TERKUNCI', 625, 452);
-  ctx.font = '12px Georgia'; ctx.fillStyle = '#c9c9d8';
-  ctx.fillText('Tuas 1 · Tuas 2 · Tuas 3', 625, 472);
   // bangku peron + gerobak
   drawBench(900, 300, 170);
   ctx.fillStyle = '#4a3a22'; rr(880, 430, 190, 60, 8); ctx.fill();
@@ -1026,10 +1056,17 @@ function drawOffice(dt) {
   ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(560, 446, 110, 50, 4); ctx.stroke();
   ctx.fillStyle = '#ffd98a'; ell(615, 471, 5, 5); ctx.fill();
   if (state.flags.drawerOpen) {
-    ctx.fillStyle = '#f2e8d5'; rr(570, 452, 90, 38, 2); ctx.fill();
+    // kertas meluncur ke atas dari dalam laci + memudar masuk
+    const da = state.drawerAnim;
+    const py = 452 + da * 16;
+    ctx.save(); ctx.globalAlpha = 1 - da * 0.85;
+    ctx.fillStyle = '#f2e8d5'; rr(570, py, 90, 38, 2); ctx.fill();
     ctx.fillStyle = '#7a1f1f'; ctx.font = '9px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText('ATAS · BAWAH', 615, 466); ctx.fillText('TENGAH', 615, 480);
+    ctx.fillText('ATAS · BAWAH', 615, py + 14); ctx.fillText('TENGAH', 615, py + 28);
+    ctx.restore();
   }
+  // cahaya hangat pada mesin telegraf — hotspot terbaca dari objeknya, tanpa kotak
+  lanternGlow(590, 360, 120, 0.35);
   // mesin telegraf di atas meja
   ctx.fillStyle = '#1c1c24'; rr(480, 300, 220, 120, 8); ctx.fill();
   ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(480, 300, 220, 120, 8); ctx.stroke();
@@ -1069,6 +1106,10 @@ function frame(ts) {
     state.trainT = Math.min(1, state.trainT + dt / 4.5);
     if (state.trainT >= 1) arriveTrain();
   }
+  // peluruhan animasi interaksi (kilat sinyal, tutup koper, kertas laci)
+  if (state.signalFlash > 0) state.signalFlash = Math.max(0, state.signalFlash - dt / 1.2);
+  if (state.suitcaseAnim > 0) state.suitcaseAnim = Math.max(0, state.suitcaseAnim - dt / 0.8);
+  if (state.drawerAnim > 0) state.drawerAnim = Math.max(0, state.drawerAnim - dt / 0.8);
   ctx.clearRect(0, 0, W, H);
   if (state.scene === 'waiting') drawWaiting(dt);
   else if (state.scene === 'platform') drawPlatform(dt);
@@ -1090,17 +1131,13 @@ function drawHotspotMarks() {
     const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
     const isHover = state.hover === h.id;
     if (isHover || glowAll) {
-      // sorot HALUS tanpa garis kotak: halo amber lembut mengikuti bentuk hotspot
-      ctx.save();
-      ctx.shadowColor = 'rgba(255,205,110,0.9)';
-      ctx.shadowBlur = isHover ? 26 : 18;
-      ctx.strokeStyle = isHover ? 'rgba(255,222,150,0.95)' : 'rgba(255,205,110,0.55)';
-      ctx.lineWidth = isHover ? 2.5 : 2;
-      rr(h.x, h.y, h.w, h.h, 10); ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = isHover ? 'rgba(255,205,110,0.10)' : 'rgba(255,205,110,0.05)';
-      rr(h.x, h.y, h.w, h.h, 10); ctx.fill();
-      ctx.restore();
+      // halo radial lembut SAJA — tanpa stroke kotak apa pun di batas hotspot
+      const R = Math.max(h.w, h.h) * 0.75 + 18;
+      const a = isHover ? 0.38 : 0.22;
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, R);
+      g.addColorStop(0, 'rgba(255,205,110,' + a + ')');
+      g.addColorStop(1, 'rgba(255,180,50,0)');
+      ctx.fillStyle = g; ell(cx, cy, R, R); ctx.fill();
     } else {
       // titik denyut halus — hotspot terlihat bisa dipakai
       const pulse = 0.55 + Math.sin(state.time * 2 + cx) * 0.3;
@@ -1178,7 +1215,7 @@ function useItemOn(item, hotspotId) {
 
 /* ---------------- Preset screenshot (?shot=...) ---------------- */
 function applyShot(shot) {
-  state.hintGlow = true; // sorot halus semua hotspot untuk screenshot (tanpa kotak/label)
+  state.hintGlow = false; // screenshot dalam keadaan DEFAULT: tanpa sorot, tanpa kotak
   if (shot === 'cover') {
     state.scene = 'waiting';
     giveItem('ticket');
