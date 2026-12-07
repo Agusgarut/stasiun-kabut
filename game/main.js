@@ -1661,10 +1661,17 @@ function drawWaiting(dt) {
   drawNavDoor(10, 300, '←', 'KANTOR');
 }
 function drawNavDoor(x, y, arrow, label) {
-  // flat vector: panel gelap klasik, kontur tipis navy, panah + label emas
-  ctx.fillStyle = PAL.panel; rr(x, y, 110, 120, 6); ctx.fill();
-  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(x, y, 110, 120, 6); ctx.stroke();
-  ctx.fillStyle = PAL.gold; ctx.font = 'bold 34px "Stasiun Display", Georgia, serif'; ctx.textAlign = 'center';
+  // v3.10 kertas KRAKEN: backing gelap kasar + panel kertas hangat #e9d7a6,
+  // teks gelap serif. Geometri SAMA (110x120 di posisi yang sama) — area
+  // klik dan fungsi navigasi tidak berubah.
+  ctx.fillStyle = '#1d2637'; rr(x - 6, y - 6, 122, 132, 10); ctx.fill(); // backing gelap
+  ctx.fillStyle = '#e9d7a6'; rr(x, y, 110, 120, 6); ctx.fill(); // kertas hangat
+  ctx.fillStyle = 'rgba(150,105,45,.14)'; // noda usia di sudut kertas
+  ctx.beginPath(); ctx.ellipse(x + 22, y + 18, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 90, y + 102, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2; rr(x, y, 110, 120, 6); ctx.stroke();
+  ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 18, y + 70); ctx.lineTo(x + 92, y + 70); ctx.stroke(); // garis tipis gelap
+  ctx.fillStyle = '#2b2b2b'; ctx.font = 'bold 34px "Stasiun Display", Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillText(arrow, x + 55, y + 58);
   ctx.font = 'bold 13px "Stasiun Display", Georgia, serif'; ctx.fillText(label, x + 55, y + 92);
 }
