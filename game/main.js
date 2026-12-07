@@ -45,7 +45,7 @@ const PAL = {
 /* ---------------- Bahasa / i18n ---------------- */
 const T = {
   id: {
-    title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir · 23:45',
+    title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir',
     journal: '📖 Catatan', hint: '💡 Petunjuk', soundOn: '🔊 Nyala', soundOff: '🔇 Mati',
     bag: 'Tas', invHint: 'Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa',
     next: 'Klik atau tekan Spasi', close: 'Tutup',
@@ -77,9 +77,29 @@ const T = {
     openBtn: 'Buka Koper', wrongCode: 'Gembok tidak bergerak. Bukan kombinasi itu.',
     useWhere: 'Pilih dulu ke mana item ini dipakai.',
     noItem: 'Kau belum punya itu.',
+    minLeft: 'mnt lagi', stepsWord: 'langkah',
+    obj0: 'Bicara dengan Ratna', obj1: 'Cari tiket di bangku', obj2: 'Buka koper (4-7-2)',
+    obj3: 'Baca mesin telegraf', obj4: 'Periksa laci meja', obj5: 'Buka kotak tuas (kunci)',
+    obj6: 'Atur tuas 3-1-2', obj7: 'Naik kereta terakhir', obj8: 'Selamat — kau berhasil!',
+    memTitle: 'Ratna ingat:', memTicket: 'Tiket 4-7-2', memSuitcase: 'Koper terbuka',
+    memKey: 'Kunci Sinyal', memTelegraph: 'Sandi 3-1-2', memSignal: 'Sinyal hijau',
+    ratnaKey: '“Kau punya Kunci Sinyal dan suratnya. Kepala Stasiun pasti meninggalkan petunjuk di kantornya — coba baca mesin telegraf itu.”',
+    ratnaTelegraph: '“TIGA, SATU, DUA — itu sandi telegrafnya. Tapi tuas itu ada tiga posisi… pasti ada catatan di laci meja Kepala Stasiun.”',
+    ratnaDrawer: '“ATAS, BAWAH, TENGAH — sekarang kau tahu posisinya. Kotak tuas di peron menunggu kuncimu.”',
+    ratnaBox: '“Kotak tuas sudah terbuka. Atur tuasnya: pertama ATAS, kedua BAWAH, ketiga TENGAH — lalu lihat lampunya.”',
+    ratnaGreen: '“Lampu hijau! Dengar — kereta sedang mendekat dari kabut. Kau berhasil… terima kasih sudah menemaniku menunggu.”',
+    ratnaTrain: '“Kereta sudah di sini. Naiklah — dan sampaikan salamku pada Bandung.”',
+    jRatnaT: 'Ratna — Penumpang',
+    jRatnaX: 'Perempuan berselendang di dekat jendela, menunggu kereta terakhir sepertiku. Ia menyuruhku memeriksa bangku kayu.',
+    jBoxT: 'Kotak Tuas Terbuka',
+    jBoxX: 'Kunci Sinyal membuka kotak tuas di peron. Tiga tuas menunggu — urutannya dari telegraf: 3-1-2.',
+    jSignalT: 'Sinyal Hijau',
+    jSignalX: 'Tuas 3-1-2 benar! Lampu sinyal menyala hijau menembus kabut. Kereta sedang dalam perjalanan.',
+    jTrainT: 'Kereta Tiba',
+    jTrainX: 'Kereta terakhir muncul dari kabut tepat pukul 00:00. Waktunya naik.',
   },
   en: {
-    title: 'MIST STATION', subtitle: 'The Last Train · 23:45',
+    title: 'MIST STATION', subtitle: 'The Last Train',
     journal: '📖 Journal', hint: '💡 Hints', soundOn: '🔊 On', soundOff: '🔇 Off',
     bag: 'Bag', invHint: 'Click an item, then click a place to use it · Right-click an item to inspect it',
     next: 'Click or press Space', close: 'Close',
@@ -111,6 +131,26 @@ const T = {
     openBtn: 'Open Suitcase', wrongCode: 'The padlock does not move. That is not the combination.',
     useWhere: 'First choose where to use this item.',
     noItem: 'You do not have that yet.',
+    minLeft: 'min left', stepsWord: 'steps',
+    obj0: 'Talk to Ratna', obj1: 'Find the ticket on the bench', obj2: 'Open the suitcase (4-7-2)',
+    obj3: 'Read the telegraph machine', obj4: 'Check the desk drawer', obj5: 'Open the lever box (key)',
+    obj6: 'Set the levers 3-1-2', obj7: 'Board the last train', obj8: 'You made it!',
+    memTitle: 'Ratna remembers:', memTicket: 'Ticket 4-7-2', memSuitcase: 'Suitcase open',
+    memKey: 'Signal Key', memTelegraph: 'Code 3-1-2', memSignal: 'Green signal',
+    ratnaKey: '“You have the Signal Key and the letter. The Station Master must have left a clue in his office — try reading that telegraph machine.”',
+    ratnaTelegraph: '“THREE, ONE, TWO — that is the telegraph code. But the levers have three positions… there must be a note in the Station Master’s desk drawer.”',
+    ratnaDrawer: '“UP, DOWN, MIDDLE — now you know the positions. The lever box on the platform is waiting for your key.”',
+    ratnaBox: '“The lever box is open. Set the levers: first UP, second DOWN, third MIDDLE — then watch the lamp.”',
+    ratnaGreen: '“The green light! Listen — the train is coming through the fog. You did it… thank you for keeping me company while we waited.”',
+    ratnaTrain: '“The train is here. Board it — and give my regards to Bandung.”',
+    jRatnaT: 'Ratna — Passenger',
+    jRatnaX: 'A woman with a shawl by the window, waiting for the last train like me. She told me to check the wooden bench.',
+    jBoxT: 'Lever Box Open',
+    jBoxX: 'The Signal Key opens the lever box on the platform. Three levers wait — their order from the telegraph: 3-1-2.',
+    jSignalT: 'Green Signal',
+    jSignalX: 'Levers 3-1-2 correct! The signal lamp shines green through the fog. The train is on its way.',
+    jTrainT: 'Train Arrived',
+    jTrainX: 'The last train emerges from the fog at exactly 00:00. Time to board.',
   }
 };
 const t = k => (T[state.lang] && T[state.lang][k]) || T.id[k] || k;
@@ -143,6 +183,90 @@ const state = {
   fade: 0, fadeDir: 0, fadeTarget: null,
   time: 0,
 };
+
+/* ---------------- v3: jam game, progres & HUD sistem ---------------- */
+/* Jam dinding BERJALAN: mulai 23:45, tiap langkah puzzle +2 menit, kereta
+   tiba tepat 00:00 (total 15 menit). Jam diturunkan dari flags — jadi preset
+   screenshot (?shot=) yang menyetel flags langsung menunjukkan jam/progres
+   yang konsisten, tanpa log terpisah. */
+const MILESTONES = ['talkedRatna', 'ticketFound', 'suitcaseOpen', 'telegraphRead', 'drawerOpen', 'leverBoxOpen', 'signalGreen', 'trainArrived'];
+const START_MIN = 23 * 60 + 45; // 23:45
+function stepsDone() { return MILESTONES.filter(m => state.flags[m]).length; }
+function clockMinutes() {
+  const n = stepsDone();
+  return START_MIN + Math.min(n, 7) * 2 + (state.flags.trainArrived ? 1 : 0);
+}
+function fmtClock() {
+  const m = clockMinutes();
+  const h = Math.floor(m / 60) % 24, mm = m % 60;
+  return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+}
+function minutesLeft() { return Math.max(0, 15 - (clockMinutes() - START_MIN)); }
+function currentObjective() {
+  if (state.flags.won) return t('obj8');
+  const i = MILESTONES.findIndex(m => !state.flags[m]);
+  return t('obj' + (i < 0 ? 7 : i));
+}
+function renderHUD() {
+  $('hud-clock').textContent = '🕐 ' + fmtClock() + ' · ' + minutesLeft() + ' ' + t('minLeft');
+  $('hud-steps').textContent = '✓ ' + stepsDone() + '/8 ' + t('stepsWord');
+  $('hud-inv').textContent = '🎒 ' + state.inv.length + '/6';
+  $('hud-obj').textContent = '🎯 ' + currentObjective();
+  $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + ' · ' + fmtClock() + '</span>';
+}
+function ratnaMemory() {
+  // fakta yang Ratna ketahui soal progres pemain — tampil sebagai chip di dialog
+  const mem = [];
+  if (state.flags.ticketFound) mem.push(t('memTicket'));
+  if (state.flags.suitcaseOpen) mem.push(t('memSuitcase'));
+  if (hasItem('key')) mem.push(t('memKey'));
+  if (state.flags.telegraphRead) mem.push(t('memTelegraph'));
+  if (state.flags.signalGreen) mem.push(t('memSignal'));
+  return mem;
+}
+/* Entri jurnal per langkah (satu sumber — dipakai aksi gameplay DAN preset
+   screenshot, jadi jurnal preset selalu sama dengan jurnal permainan). */
+const JOURNAL_STEPS = {
+  ratna: { title: () => t('jRatnaT'), text: () => t('jRatnaX') },
+  ticket: {
+    title: () => (state.lang === 'id' ? 'Tiket Sobek' : 'Torn Ticket'),
+    text: () => (state.lang === 'id'
+      ? '“Peron 4, Kursi 7, Gerbong 2.” Tiga angka: 4 — 7 — 2. Mungkin kode sesuatu?'
+      : '“Platform 4, Seat 7, Carriage 2.” Three numbers: 4 — 7 — 2. Perhaps a code for something?'),
+  },
+  suitcase: {
+    title: () => (state.lang === 'id' ? 'Koper Terbuka' : 'Suitcase Opened'),
+    text: () => (state.lang === 'id'
+      ? 'Kombinasi 4-7-2 benar! Di dalam koper: Kunci Sinyal kuningan dan sebuah surat dari Kepala Stasiun.'
+      : 'Combination 4-7-2 was right! Inside the suitcase: a brass Signal Key and a letter from the Station Master.'),
+  },
+  telegraph: {
+    title: () => (state.lang === 'id' ? 'Pesan Telegraf' : 'Telegraph Message'),
+    text: () => (state.lang === 'id'
+      ? 'Mesin mencetak berulang: “TIGA … SATU … DUA.” Tiga — satu — dua. Itu urutan tuas sinyal.'
+      : 'The machine keeps printing: “THREE … ONE … TWO.” Three — one — two. That is the signal lever order.'),
+  },
+  drawer: {
+    title: () => (state.lang === 'id' ? 'Catatan Kepala Stasiun' : 'Station Master’s Note'),
+    text: () => (state.lang === 'id'
+      ? '“Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
+      : '“When fog swallows the rails: first lever UP, second lever DOWN, third lever MIDDLE. Do not mix them up.”'),
+  },
+  box: { title: () => t('jBoxT'), text: () => t('jBoxX') },
+  signal: { title: () => t('jSignalT'), text: () => t('jSignalX') },
+  train: { title: () => t('jTrainT'), text: () => t('jTrainX') },
+};
+function logStep(id) { const j = JOURNAL_STEPS[id]; if (j) addJournal(j.title(), j.text()); }
+function syncJournalToProgress() {
+  if (state.flags.talkedRatna) logStep('ratna');
+  if (state.flags.ticketFound) logStep('ticket');
+  if (state.flags.suitcaseOpen) logStep('suitcase');
+  if (state.flags.telegraphRead) logStep('telegraph');
+  if (state.flags.drawerOpen) logStep('drawer');
+  if (state.flags.leverBoxOpen) logStep('box');
+  if (state.flags.signalGreen) logStep('signal');
+  if (state.flags.trainArrived) logStep('train');
+}
 
 /* ---------------- Audio prosedural (Web Audio, tanpa file) ---------------- */
 let AC = null;
@@ -298,6 +422,17 @@ function nextDialog() {
   $('dialog-next').textContent = t('next');
   $('dialog-tag').textContent = t('scene_' + state.scene);
   drawPortrait(portraitKeyFor(d.speaker));
+  // strip ingatan Ratna (v3): fakta yang ia ketahui soal progres — hanya
+  // saat Ratna yang bicara, dan hanya bila sudah ada yang ia ketahui
+  const mem = $('dialog-memory');
+  if (d.speaker === t('ratna')) {
+    const facts = ratnaMemory();
+    if (facts.length) {
+      mem.innerHTML = '<span class="mem-label">' + t('memTitle') + '</span>' +
+        facts.map(f => '<span class="mem-chip">' + f + '</span>').join('');
+      mem.classList.remove('hidden');
+    } else mem.classList.add('hidden');
+  } else mem.classList.add('hidden');
   box.classList.remove('hidden');
   box.classList.remove('collapsed'); $('dialog-min').textContent = '▾';
   // label scene disembunyikan selama dialog terbuka (tag di dialog yang memikul nama scene)
@@ -323,6 +458,12 @@ function drawPortrait(pk) {
     c.beginPath(); c.arc(36, 12, 7, 0, 7); c.fill();
     c.beginPath(); c.arc(30, 34, 1.8, 0, 7); c.fill();
     c.beginPath(); c.arc(42, 34, 1.8, 0, 7); c.fill();
+    // pipi merona + jepit emas di sanggul (v3 — selaras dengan Ratna baru)
+    c.fillStyle = 'rgba(200,90,90,0.4)';
+    c.beginPath(); c.arc(27, 40, 3, 0, 7); c.fill();
+    c.beginPath(); c.arc(45, 40, 3, 0, 7); c.fill();
+    c.fillStyle = PAL.gold;
+    c.beginPath(); c.arc(42, 12, 2, 0, 7); c.fill();
   } else if (pk === 'telegraph') {
     c.fillStyle = '#131c2e'; rr2(c, 16, 32, 40, 26, 4); c.fill();
     c.fillStyle = '#f2e8d5'; rr2(c, 22, 18, 28, 16, 2); c.fill();
@@ -371,20 +512,20 @@ $('btn-full').addEventListener('click', () => {
 
 function addJournal(title, text) {
   if (state.journal.some(j => j.title === title)) return;
-  state.journal.push({ title, text });
+  state.journal.push({ title, text, time: fmtClock() }); // stempel waktu jam game
   renderJournal();
 }
 function renderJournal() {
   const body = $('journal-body');
+  $('journal-title').textContent = t('journalTitle') + ' · ' + stepsDone() + '/8';
   if (!state.journal.length) { body.innerHTML = '<p>' + t('journalEmpty') + '</p>'; return; }
   body.innerHTML = state.journal.map(j =>
-    '<div class="j-entry"><b>' + j.title + '</b><br>' + j.text + '</div>').join('');
+    '<div class="j-entry"><b>' + j.title + '</b> <span class="j-time">' + (j.time || '') + '</span><br>' + j.text + '</div>').join('');
 }
 function toggleJournal() {
   const p = $('journal-panel');
   if (p.classList.contains('hidden')) {
     sfx.click(); renderJournal();
-    $('journal-title').textContent = t('journalTitle');
     p.classList.remove('hidden');
   } else { sfx.click(); p.classList.add('hidden'); }
 }
@@ -401,7 +542,7 @@ const ITEMS = {
 };
 function hasItem(id) { return state.inv.includes(id); }
 function giveItem(id) {
-  if (!hasItem(id)) { state.inv.push(id); renderInventory(); }
+  if (!hasItem(id)) { state.inv.push(id); renderInventory(); renderHUD(); }
 }
 function renderInventory() {
   // gaya referensi: SELALU 6 slot bernomor 1-6; slot kosong tampil redup
@@ -506,10 +647,10 @@ function L(id, en) { return state.lang === 'en' ? en : id; }
 const CURSOR_BY_KIND = { inspect: 'zoom-in', use: 'pointer', grab: 'grab', nav: 'alias' };
 const HOTSPOTS = {
   waiting: [
-    { id: 'ratna', kind: 'use', x: 880, y: 300, w: 150, h: 220, label: () => L('Ratna — Penumpang', 'Ratna — Passenger'), action: talkRatna },
+    { id: 'ratna', kind: 'use', x: 880, y: 260, w: 180, h: 240, label: () => L('Ratna — Penumpang', 'Ratna — Passenger'), action: talkRatna },
     { id: 'suitcase', kind: 'use', x: 480, y: 430, w: 150, h: 90, label: () => L('Koper Kulit Tua', 'Old Leather Suitcase'), action: openSuitcase },
     { id: 'bench', kind: 'inspect', x: 300, y: 420, w: 260, h: 110, label: () => L('Bangku Kayu', 'Wooden Bench'), action: examineBench },
-    { id: 'clock', kind: 'inspect', x: 560, y: 70, w: 130, h: 130, label: () => L('Jam Dinding — 23:45', 'Wall Clock — 23:45'), action: examineClock },
+    { id: 'clock', kind: 'inspect', x: 560, y: 88, w: 130, h: 130, label: () => L('Jam Dinding — ' + fmtClock(), 'Wall Clock — ' + fmtClock()), action: examineClock },
     { id: 'loket', kind: 'inspect', x: 90, y: 190, w: 170, h: 220, label: () => L('Loket Tiket (Terkunci)', 'Ticket Office (Locked)'), action: examineLoket },
     { id: 'board', kind: 'inspect', x: 1080, y: 120, w: 130, h: 170, label: () => L('Papan Pengumuman', 'Notice Board'), action: examineBoard },
     { id: 'window', kind: 'inspect', x: 700, y: 110, w: 160, h: 200, label: () => L('Jendela Berkabut', 'Foggy Window'), action: examineWindow },
@@ -522,7 +663,7 @@ const HOTSPOTS = {
     { id: 'lever2', kind: 'grab', x: 405, y: 300, w: 70, h: 90, label: () => L('Tuas 2', 'Lever 2'), action: () => pullLever(1) },
     { id: 'lever3', kind: 'grab', x: 490, y: 300, w: 70, h: 90, label: () => L('Tuas 3', 'Lever 3'), action: () => pullLever(2) },
     { id: 'leverbox', kind: 'use', x: 320, y: 385, w: 230, h: 105, label: () => L('Kotak Tuas', 'Lever Box'), action: openLeverBox },
-    { id: 'signal', kind: 'inspect', x: 700, y: 90, w: 160, h: 340, label: () => L('Tiang Sinyal', 'Signal Post'), action: examineSignal },
+    { id: 'signal', kind: 'inspect', x: 700, y: 110, w: 160, h: 320, label: () => L('Tiang Sinyal', 'Signal Post'), action: examineSignal },
     { id: 'schedule', kind: 'inspect', x: 180, y: 150, w: 140, h: 180, label: () => L('Papan Jadwal', 'Schedule Board'), action: examineSchedule },
     { id: 'cart', kind: 'inspect', x: 880, y: 430, w: 190, h: 110, label: () => L('Gerobak Bagasi', 'Luggage Cart'), action: examineCart },
     { id: 'pbench', kind: 'inspect', x: 900, y: 300, w: 170, h: 110, label: () => L('Bangku Peron', 'Platform Bench'), action: examinePBench },
@@ -549,11 +690,13 @@ function talkRatna() {
   sfx.click();
   if (!state.flags.talkedRatna) {
     state.flags.talkedRatna = true;
+    logStep('ratna');
+    renderHUD();
     if (state.lang === 'id') {
-      say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam sudah berhenti di 23:45… tapi kereta itu pasti datang. Ia selalu datang.”');
+      say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam dinding sudah berdetak lagi, dan kereta itu pasti datang. Ia selalu datang.”');
       say(t('ratna'), '“Loket terkunci, Kepala Stasiun entah ke mana. Coba lihat bangku itu — kurasa ada yang tertinggal di sana.”');
     } else {
-      say(t('ratna'), '“Good evening. You are waiting for the last train too? The clock stopped at 23:45… but the train will come. It always comes.”');
+      say(t('ratna'), '“Good evening. You are waiting for the last train too? The wall clock is ticking again — and the train will come. It always comes.”');
       say(t('ratna'), '“The ticket office is locked, and the Station Master is nowhere. Check that bench — I think someone left something there.”');
     }
   } else if (!state.flags.ticketFound) {
@@ -564,10 +707,18 @@ function talkRatna() {
     say(t('ratna'), state.lang === 'id'
       ? '“Koper tua itu… kuncinya kombinasi. Angka-angka itu ada di sekeliling kita, kalau kau jeli.”'
       : '“That old suitcase… its lock is a combination. The numbers are all around us, if you look closely.”');
+  } else if (!state.flags.telegraphRead) {
+    say(t('ratna'), t('ratnaKey'));
+  } else if (!state.flags.drawerOpen) {
+    say(t('ratna'), t('ratnaTelegraph'));
+  } else if (!state.flags.leverBoxOpen) {
+    say(t('ratna'), t('ratnaDrawer'));
+  } else if (!state.flags.signalGreen) {
+    say(t('ratna'), t('ratnaBox'));
+  } else if (!state.flags.trainArrived) {
+    say(t('ratna'), t('ratnaGreen'));
   } else {
-    say(t('ratna'), state.lang === 'id'
-      ? '“Kau punya Kunci Sinyal. Cepat ke peron — nyalakan lampu hijau sebelum tengah malam!”'
-      : '“You have the Signal Key. Hurry to the platform — light the green lamp before midnight!”');
+    say(t('ratna'), t('ratnaTrain'));
   }
 }
 function examineBench() {
@@ -575,10 +726,8 @@ function examineBench() {
   if (!state.flags.ticketFound) {
     state.flags.ticketFound = true;
     giveItem('ticket');
-    addJournal(state.lang === 'id' ? 'Tiket Sobek' : 'Torn Ticket',
-      state.lang === 'id'
-        ? '“Peron 4, Kursi 7, Gerbong 2.” Tiga angka: 4 — 7 — 2. Mungkin kode sesuatu?'
-        : '“Platform 4, Seat 7, Carriage 2.” Three numbers: 4 — 7 — 2. Perhaps a code for something?');
+    logStep('ticket');
+    renderHUD();
     say(t('narrator'), state.lang === 'id'
       ? 'Di sela bangku kayu kau menemukan sepotong tiket lusuh: “Peron 4, Kursi 7, Gerbong 2”. Angka-angka itu tercatat di jurnalmu.'
       : 'Between the wooden slats you find a worn ticket stub: “Platform 4, Seat 7, Carriage 2”. The numbers are noted in your journal.');
@@ -590,9 +739,16 @@ function examineBench() {
 }
 function examineClock() {
   sfx.click();
-  say(t('narrator'), state.lang === 'id'
-    ? 'Jam dinding besar itu berhenti tepat pukul 23:45. Jarumnya bergetar pelan, seolah waktu di stasiun ini enggan berjalan.'
-    : 'The great wall clock stopped at exactly 23:45. Its hands tremble faintly, as if time here refuses to move.');
+  const left = minutesLeft();
+  if (state.lang === 'id') {
+    say(t('narrator'), left > 0
+      ? 'Jam dinding besar itu menunjukkan ' + fmtClock() + ' — tinggal ' + left + ' menit lagi sebelum tengah malam. Dulu ia berhenti di 23:45, tapi sejak kau mulai bergerak, jarumnya ikut berdetak.'
+      : 'Jam dinding besar itu menunjukkan 00:00 — tengah malam. Kereta terakhir seharusnya sudah di sini.');
+  } else {
+    say(t('narrator'), left > 0
+      ? 'The great wall clock reads ' + fmtClock() + ' — ' + left + ' minutes left before midnight. It used to stop at 23:45, but since you started moving, its hands have been ticking along.'
+      : 'The great wall clock reads 00:00 — midnight. The last train should be here by now.');
+  }
 }
 function examineLoket() {
   sfx.click();
@@ -657,10 +813,8 @@ function openSuitcase() {
       state.flags.suitcaseOpen = true;
       state.suitcaseAnim = 1; // tutup terangkat + kilau emas
       giveItem('key'); giveItem('letter'); giveItem('padlock');
-      addJournal(state.lang === 'id' ? 'Koper Terbuka' : 'Suitcase Opened',
-        state.lang === 'id'
-          ? 'Kombinasi 4-7-2 benar! Di dalam koper: Kunci Sinyal kuningan dan sebuah surat dari Kepala Stasiun.'
-          : 'Combination 4-7-2 was right! Inside the suitcase: a brass Signal Key and a letter from the Station Master.');
+      logStep('suitcase');
+      renderHUD();
       m.classList.add('hidden');
       say(t('narrator'), state.lang === 'id'
         ? 'KLIK! Gembok terbuka. Di dalam koper: sebuah Kunci Sinyal kuningan dan sepucuk surat. Bawa keduanya — peron menunggumu.'
@@ -689,10 +843,8 @@ function openSuitcase() {
 function readTelegraph() {
   sfx.click();
   state.flags.telegraphRead = true;
-  addJournal(state.lang === 'id' ? 'Pesan Telegraf' : 'Telegraph Message',
-    state.lang === 'id'
-      ? 'Mesin mencetak berulang: “TIGA … SATU … DUA.” Tiga — satu — dua. Itu urutan tuas sinyal.'
-      : 'The machine keeps printing: “THREE … ONE … TWO.” Three — one — two. That is the signal lever order.');
+  logStep('telegraph');
+  renderHUD();
   if (state.lang === 'id') {
     say(t('telegraph'), 'Mesin telegraf berdetak pelan, lalu mencetak selembar kertas: “TIGA … SATU … DUA. — TIGA … SATU … DUA.”');
     say(t('narrator'), 'Tiga — satu — dua. Pesan itu tercatat di jurnalmu. Pasti ini urutan tuas di peron.');
@@ -712,10 +864,8 @@ function openDrawer() {
   if (!state.flags.drawerOpen) {
     state.flags.drawerOpen = true;
     state.drawerAnim = 1; // kertas laci meluncur masuk
-    addJournal(state.lang === 'id' ? 'Catatan Kepala Stasiun' : 'Station Master’s Note',
-      state.lang === 'id'
-        ? '“Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
-        : '“When fog swallows the rails: first lever UP, second lever DOWN, third lever MIDDLE. Do not mix them up.”');
+    logStep('drawer');
+    renderHUD();
     say(t('stationmaster'), state.lang === 'id'
       ? 'Di laci kau menemukan catatan tangan: “Bila kabut menelan rel: tuas pertama ke ATAS, tuas kedua ke BAWAH, tuas ketiga ke TENGAH. Jangan sampai tertukar.”'
       : 'In the drawer you find a handwritten note: “When fog swallows the rails: first lever UP, second lever DOWN, third lever MIDDLE. Do not mix them up.”');
@@ -764,6 +914,8 @@ function openLeverBox() {
   if (hasItem('key')) {
     state.flags.leverBoxOpen = true;
     sfx.unlock();
+    logStep('box');
+    renderHUD();
     say(t('narrator'), t('boxOpen'));
   } else {
     say(t('narrator'), t('needKey'));
@@ -783,6 +935,8 @@ function checkLevers() {
   if (state.levers[0] === 3 && state.levers[1] === 1 && state.levers[2] === 2) {
     state.flags.signalGreen = true;
     state.signalFlash = 1; // kilat dramatis lampu hijau
+    logStep('signal');
+    renderHUD();
     sfx.success();
     setTimeout(() => sfx.whistle(), 600);
     say(t('narrator'), t('leverRight'));
@@ -800,6 +954,8 @@ function arriveTrain() {
   state.trainApproaching = false;
   state.flags.trainArrived = true;
   state.trainT = 1;
+  logStep('train');
+  renderHUD();
   $('finale-text').textContent = t('finaleText');
   $('finale-title').textContent = t('finaleTitle');
   $('finale-btn').textContent = t('finaleBtn');
@@ -886,11 +1042,11 @@ function applyLang() {
   $('btn-journal').innerHTML = t('journal') + ' <span class="kbd">J</span>';
   $('btn-hint').innerHTML = t('hint') + ' <span class="kbd">H</span>';
   $('btn-sound').innerHTML = (state.sound ? t('soundOn') : t('soundOff')) + ' <span class="kbd">M</span>';
-  $('journal-title').textContent = t('journalTitle');
+  renderJournal(); // judul jurnal ikut progres (· n/8)
   $('journal-close').textContent = t('close');
   $('dialog-next').textContent = t('next');
   $('goal').textContent = t('goal');
-  $('title').innerHTML = t('title') + ' <span>· ' + t('subtitle') + '</span>';
+  renderHUD(); // judul ikut jam game (· HH:MM)
 }
 
 /* ---------------- Navigasi scene ---------------- */
@@ -1108,9 +1264,13 @@ function paintPlanks(x, y, w, h, col) {
   ctx.strokeStyle = 'rgba(255,220,150,0.12)';
   line(x, y + 2, x + w, y + 2); ctx.stroke();
 }
-function drawClockFace(x, y, r) {
-  // flat vector: muka jam krem datar, kontur + jarum navy tegas
-  ctx.fillStyle = PAL.cream; ell(x, y, r, r); ctx.fill();
+function drawClockFace(x, y, r, mins) {
+  // v3 — muka jam painterly: gradasi krem hangat + cincin emas tipis; jarum
+  // mengikuti JAM GAME (bukan lagi 23:45 statis)
+  const face = ctx.createRadialGradient(x, y, 4, x, y, r);
+  face.addColorStop(0, '#fdf6e0'); face.addColorStop(0.75, PAL.cream); face.addColorStop(1, '#d9c9a3');
+  ctx.fillStyle = face; ell(x, y, r, r); ctx.fill();
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2; ell(x, y, r - 3, r - 3); ctx.stroke();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4; ell(x, y, r, r); ctx.stroke();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
   for (let i = 0; i < 12; i++) {
@@ -1118,8 +1278,8 @@ function drawClockFace(x, y, r) {
     line(x + Math.sin(a) * (r - 8), y - Math.cos(a) * (r - 8), x + Math.sin(a) * (r - 16), y - Math.cos(a) * (r - 16));
     ctx.stroke();
   }
-  // 23:45 — jarum jam ke 11.75, jarum menit ke 9
-  const ha = (11.75 / 12) * Math.PI * 2, ma = (45 / 60) * Math.PI * 2;
+  const m = (mins === undefined) ? clockMinutes() : mins;
+  const ha = ((m / 60 % 12) / 12) * Math.PI * 2, ma = ((m % 60) / 60) * Math.PI * 2;
   ctx.lineWidth = 5; line(x, y, x + Math.sin(ha) * r * 0.5, y - Math.cos(ha) * r * 0.5); ctx.stroke();
   ctx.lineWidth = 3.5; line(x, y, x + Math.sin(ma) * r * 0.78, y - Math.cos(ma) * r * 0.78); ctx.stroke();
   ctx.fillStyle = PAL.ink; ell(x, y, 5, 5); ctx.fill();
@@ -1148,46 +1308,132 @@ function drawSuitcaseProp(x, y, s) {
   ctx.fillStyle = '#241a05'; ell(x + 65 * s, y + 38 * s, 3 * s, 3 * s); ctx.fill();
 }
 function drawRatna(x, y, s, t) {
-  // flat vector: perempuan berselendang — siluet datar, kontur tipis tegas, ~260px
-  const sway = Math.sin(t * 0.9) * 2;
-  // gaun panjang gelap
-  ctx.fillStyle = '#262138';
+  // v3 — Ratna HIDUP (ref: Seventh Tide): figur penuh ~250px, bernapas,
+  // berkedip, lentera bergoyang, syal + anak rambut berkibar tertiup angin,
+  // pindah berat badan, ketuk kaki. Gradasi painterly di gaun + syal (bukan
+  // flat fill), rim light dingin dari kabut + hangat dari lentera.
+  const breathe = Math.sin(t * 1.1) * 1.6;           // napas idle: bahu naik-turun
+  const lean = Math.sin(t * 0.45) * 2;               // pindah berat badan
+  const blink = ((t + 0.6) % 3.7) < 0.13;            // kedip tiap ~3,7 detik
+  const sway = Math.sin(t * 0.9) * 2;                // lentera bergoyang
+  const wave = Math.sin(t * 2.2) * 4 + Math.sin(t * 3.7) * 1.5; // ujung syal berkibar
+  const strand = Math.sin(t * 1.7 + 1) * 2;          // anak rambut tertiup angin
+  const tapPh = t % 2.4;                             // ketuk kaki tiap ~2,4 detik
+  const tap = tapPh < 0.35 ? Math.sin(tapPh / 0.35 * Math.PI) * 3 : 0;
+  const bx = x + lean; // pusat tubuh (bergeser pelan)
+  // sepatu mengintip dari bawah hem: belakang diam, depan mengetuk
+  ctx.fillStyle = '#14100c';
+  ell(bx - 38 * s, y + 188 * s, 10 * s, 5 * s); ctx.fill();
+  ell(bx + 38 * s, y + (188 - tap) * s, 10 * s, 5 * s); ctx.fill();
+  // gaun panjang: gradasi painterly navy → plum gelap + lipatan + trim emas di hem
+  const gown = ctx.createLinearGradient(0, y + 30 * s, 0, y + 192 * s);
+  gown.addColorStop(0, '#322c52'); gown.addColorStop(0.6, '#241f3d'); gown.addColorStop(1, '#171226');
+  ctx.fillStyle = gown;
   ctx.beginPath();
-  ctx.moveTo(x - 34 * s, y + 190 * s);
-  ctx.quadraticCurveTo(x - 30 * s, y + 60 * s, x - 12 * s, y + 34 * s);
-  ctx.lineTo(x + 12 * s, y + 34 * s);
-  ctx.quadraticCurveTo(x + 30 * s, y + 60 * s, x + 34 * s, y + 190 * s);
+  ctx.moveTo(bx - 36 * s, y + 190 * s);
+  ctx.quadraticCurveTo(bx - 32 * s, y + 90 * s, bx - 13 * s, y + (36 - breathe) * s);
+  ctx.lineTo(bx + 13 * s, y + (36 - breathe) * s);
+  ctx.quadraticCurveTo(bx + 32 * s, y + 90 * s, bx + 36 * s, y + 190 * s);
+  ctx.quadraticCurveTo(bx, y + (194 + Math.sin(t * 0.9) * 2) * s, bx - 36 * s, y + 190 * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
-  // selendang merah marun
-  ctx.fillStyle = '#8a2f3c';
+  // lipatan gaun: garis lengkung redup
+  ctx.strokeStyle = 'rgba(200,180,240,0.14)'; ctx.lineWidth = 2;
+  [[-20, 70, -14, 150], [0, 80, 2, 160], [20, 70, 14, 150]].forEach(f => {
+    ctx.beginPath();
+    ctx.moveTo(bx + f[0] * s, y + f[1] * s);
+    ctx.quadraticCurveTo(bx + (f[0] + 4) * s, y + ((f[1] + f[3]) / 2) * s, bx + f[2] * s, y + f[3] * s);
+    ctx.stroke();
+  });
+  // trim emas di hem
+  ctx.strokeStyle = 'rgba(247,195,111,0.5)'; ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x - 26 * s, y + 40 * s);
-  ctx.quadraticCurveTo(x, y + 22 * s, x + 26 * s, y + 40 * s);
-  ctx.quadraticCurveTo(x + 20 * s, y + 78 * s, x + 6 * s, y + 84 * s);
-  ctx.lineTo(x - 6 * s, y + 84 * s);
-  ctx.quadraticCurveTo(x - 20 * s, y + 78 * s, x - 26 * s, y + 40 * s);
+  ctx.moveTo(bx - 34 * s, y + 184 * s);
+  ctx.quadraticCurveTo(bx, y + (189 + Math.sin(t * 0.9) * 2) * s, bx + 34 * s, y + 184 * s);
+  ctx.stroke();
+  // selendang marun: gradasi + tepi tenun emas + ekor yang berkibar
+  const shawl = ctx.createLinearGradient(bx - 26 * s, y + 22 * s, bx + 26 * s, y + 90 * s);
+  shawl.addColorStop(0, '#a03a48'); shawl.addColorStop(1, '#6e2029');
+  ctx.fillStyle = shawl;
+  ctx.beginPath();
+  ctx.moveTo(bx - 26 * s, y + (42 - breathe) * s);
+  ctx.quadraticCurveTo(bx, y + (22 - breathe) * s, bx + 26 * s, y + (42 - breathe) * s);
+  ctx.quadraticCurveTo(bx + 24 * s, y + 78 * s, bx + 8 * s, y + (86 - breathe) * s);
+  ctx.lineTo(bx - 8 * s, y + (86 - breathe) * s);
+  ctx.quadraticCurveTo(bx - 24 * s, y + 78 * s, bx - 26 * s, y + (42 - breathe) * s);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
-  // lengan ke lentera
+  // tepi tenun: garis putus-putus emas di bawah syal
+  ctx.strokeStyle = 'rgba(247,195,111,0.65)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(bx - 22 * s, y + (76 - breathe) * s);
+  ctx.quadraticCurveTo(bx, y + (84 - breathe) * s, bx + 22 * s, y + (76 - breathe) * s);
+  ctx.stroke(); ctx.setLineDash([]);
+  // ekor syal berkibar ke kanan (tertiup angin malam)
+  ctx.fillStyle = '#7a2430';
+  ctx.beginPath();
+  ctx.moveTo(bx + 22 * s, y + (48 - breathe) * s);
+  ctx.quadraticCurveTo(bx + 40 * s + wave, y + (58 - breathe) * s, bx + 44 * s + wave, y + (86 - breathe) * s);
+  ctx.quadraticCurveTo(bx + 34 * s, y + (88 - breathe) * s, bx + 28 * s, y + (72 - breathe) * s);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(247,195,111,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // lengan ke lentera (ikut napas + goyangan)
   ctx.strokeStyle = '#262138'; ctx.lineWidth = 11 * s; ctx.lineCap = 'round';
-  line(x + 12 * s, y + 62 * s, x + 46 * s + sway, y + 88 * s); ctx.stroke();
-  // kepala + sanggul
-  ctx.fillStyle = '#e8c39a'; ell(x, y + 12 * s, 15 * s, 17 * s); ctx.fill();
+  line(bx + 12 * s, y + (62 - breathe) * s, bx + 46 * s + sway, y + 88 * s); ctx.stroke();
+  ctx.fillStyle = '#e8c39a'; ell(bx + 46 * s + sway, y + 88 * s, 5 * s, 5 * s); ctx.fill();
+  // kepala: kulit bergradasi + sanggul + jepit emas + highlight rambut
+  const skin = ctx.createRadialGradient(bx - 4 * s, y + 6 * s, 2, bx, y + 12 * s, 18 * s);
+  skin.addColorStop(0, '#f0cfa8'); skin.addColorStop(1, '#dfae7e');
+  ctx.fillStyle = skin; ell(bx, y + 12 * s, 15 * s, 17 * s); ctx.fill();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#1c1410';
-  ell(x, y - 2 * s, 16 * s, 10 * s); ctx.fill();
-  ell(x + 2 * s, y - 12 * s, 8 * s, 7 * s); ctx.fill();
-  // wajah sederhana
+  ell(bx, y - 2 * s, 16 * s, 10 * s); ctx.fill();
+  ell(bx + 2 * s, y - 12 * s, 8 * s, 7 * s); ctx.fill();
+  ctx.strokeStyle = 'rgba(180,120,70,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(bx - 3 * s, y - 4 * s, 12 * s, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx + 4 * s, y - 6 * s, 10 * s, Math.PI * 1.2, Math.PI * 1.6); ctx.stroke();
+  ctx.fillStyle = PAL.gold; ell(bx + 6 * s, y - 12 * s, 2.5 * s, 2.5 * s); ctx.fill();
+  // anak rambut di pipi, berkibar
+  ctx.strokeStyle = '#1c1410'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bx - 13 * s, y - 2 * s);
+  ctx.quadraticCurveTo(bx - 18 * s + strand, y + 12 * s, bx - 14 * s + strand, y + 26 * s);
+  ctx.stroke();
+  // wajah: alis, mata (berkedip), pipi merona, bibir
+  ctx.strokeStyle = '#1c1410'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(bx - 9 * s, y + 5 * s); ctx.lineTo(bx - 2 * s, y + 4 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx + 3 * s, y + 4 * s); ctx.lineTo(bx + 10 * s, y + 5 * s); ctx.stroke();
   ctx.fillStyle = '#1c1410';
-  ell(x - 5 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
-  ell(x + 6 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
+  if (blink) {
+    line(bx - 7 * s, y + 10 * s, bx - 3 * s, y + 10 * s); ctx.stroke();
+    line(bx + 4 * s, y + 10 * s, bx + 8 * s, y + 10 * s); ctx.stroke();
+  } else {
+    ell(bx - 5 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
+    ell(bx + 6 * s, y + 10 * s, 1.8 * s, 2.4 * s); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(200,90,90,0.35)';
+  ell(bx - 9 * s, y + 17 * s, 3.5 * s, 2.5 * s); ctx.fill();
+  ell(bx + 10 * s, y + 17 * s, 3.5 * s, 2.5 * s); ctx.fill();
+  ctx.strokeStyle = '#8a2f3c'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(bx - 2 * s, y + 22 * s); ctx.lineTo(bx + 3 * s, y + 22 * s); ctx.stroke();
+  // rim light: dingin dari kabut (kiri), hangat dari lentera (kanan)
+  ctx.strokeStyle = 'rgba(160,190,235,0.30)'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bx - 30 * s, y + 180 * s);
+  ctx.quadraticCurveTo(bx - 32 * s, y + 90 * s, bx - 13 * s, y + (40 - breathe) * s);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(247,195,111,0.35)'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bx + 30 * s, y + 180 * s);
+  ctx.quadraticCurveTo(bx + 32 * s, y + 90 * s, bx + 13 * s, y + (40 - breathe) * s);
+  ctx.stroke();
   // lentera di tangan — apinya berkerlip ditiup angin malam
-  lanternGlow(x + 52 * s + sway, y + 104 * s, 70, flame(0));
-  ctx.fillStyle = '#141c30'; rr(x + 44 * s + sway, y + 90 * s, 16 * s, 26 * s, 3); ctx.fill();
-  ctx.fillStyle = PAL.gold; rr(x + 47 * s + sway, y + 95 * s, 10 * s, 16 * s, 2); ctx.fill();
+  lanternGlow(bx + 52 * s + sway, y + 104 * s, 70, flame(0));
+  ctx.fillStyle = '#141c30'; rr(bx + 44 * s + sway, y + 90 * s, 16 * s, 26 * s, 3); ctx.fill();
+  ctx.fillStyle = PAL.gold; rr(bx + 47 * s + sway, y + 95 * s, 10 * s, 16 * s, 2); ctx.fill();
+  ctx.fillStyle = '#fdf0b8'; rr(bx + 49 * s + sway, y + 99 * s, 6 * s, 8 * s, 1); ctx.fill();
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(x + 52 * s + sway, y + 90 * s, 6 * s, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx + 52 * s + sway, y + 90 * s, 6 * s, Math.PI, 0); ctx.stroke();
 }
 function drawCloud(cx, cy, s) {
   // awan lembut: gumpalan lingkaran bergradasi radial (tepi berbulu, memudar
@@ -1247,6 +1493,17 @@ function drawWaiting(dt) {
   paintWall('#101728', '#101728');
   paintStoneFloor(500);
   wallBaseShadow(500, 0.4);
+  // cuci cahaya painterly (v3): hangat dari jendela (kanan) + sejuk dari kabut
+  // (kiri) — gradien tipis di atas dinding, bukan flat fill. Sangat redup
+  // supaya bata + lantai batu ronde 9-10 tetap terbaca.
+  const warmW = ctx.createRadialGradient(780, 260, 20, 780, 260, 560);
+  warmW.addColorStop(0, 'rgba(247,195,111,0.05)');
+  warmW.addColorStop(1, 'rgba(247,195,111,0)');
+  ctx.fillStyle = warmW; ctx.fillRect(0, 0, W, 500);
+  const coolW = ctx.createRadialGradient(120, 300, 20, 120, 300, 520);
+  coolW.addColorStop(0, 'rgba(140,170,220,0.05)');
+  coolW.addColorStop(1, 'rgba(140,170,220,0)');
+  ctx.fillStyle = coolW; ctx.fillRect(0, 0, W, 500);
   // baseboard (skirting) di sambungan tembok-lantai: strip gelap tegas + garis
   // atas tipis — lantai terbaca sebagai bidang horizontal yang terpisah dari
   // tembok vertikal, bukan satu permukaan.
@@ -1256,7 +1513,7 @@ function drawWaiting(dt) {
   // bangku, koper, Ratna, loket, pintu navigasi, lentera meja.
   contactShadow(430, 518, 280, 0.55);  // bangku
   contactShadow(545, 510, 150, 0.55);  // koper
-  contactShadow(945, 502, 95, 0.6);    // Ratna — tepat di bawah kakinya, di lantai
+  contactShadow(945, 502, 112, 0.6);   // Ratna v3 (lebih besar) — di bawah kakinya
   contactShadow(175, 412, 190, 0.35);  // loket
   contactShadow(1205, 422, 130, 0.35); // pintu PERON
   contactShadow(65, 422, 130, 0.35);   // pintu KANTOR
@@ -1266,12 +1523,13 @@ function drawWaiting(dt) {
   lightPool(780, 575, 200, 0.18);       // tumpahan cahaya jendela di lantai
   // jendela berkabut
   drawWindowFog(700, 110, 160, 200);
-  // jam dinding 23:45 (digeser 8px ke bawah — topbar kini dua baris: judul + goal)
-  ctx.fillStyle = PAL.panel; rr(548, 66, 154, 154, 10); ctx.fill();
-  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(548, 66, 154, 154, 10); ctx.stroke();
-  drawClockFace(625, 143, 58);
+  // jam dinding BERJALAN (v3): panel digeser ke bawah — topbar kini dua baris
+  // (judul + HUD) setinggi ~77px; jam menunjukkan waktu game + hitung mundur
+  ctx.fillStyle = PAL.panel; rr(548, 88, 154, 154, 10); ctx.fill();
+  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(548, 88, 154, 154, 10); ctx.stroke();
+  drawClockFace(625, 165, 58);
   ctx.fillStyle = PAL.gold; ctx.font = 'bold 15px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('23:45', 625, 243);
+  ctx.fillText(fmtClock(), 625, 265);
   // loket tiket (kiri)
   ctx.fillStyle = '#1d2733'; rr(90, 190, 170, 220, 8); ctx.fill();
   ctx.fillStyle = '#31405f'; rr(104, 204, 142, 90, 4); ctx.fill();
@@ -1327,8 +1585,8 @@ function drawWaiting(dt) {
     ctx.fillStyle = PAL.gold; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
     ctx.fillText('“Halimun, 1928”', 700, 588);
   }
-  // Ratna di dekat jendela — kakinya di garis lantai (y 310 + 190 = 500)
-  drawRatna(945, 310, 1, state.time);
+  // Ratna di dekat jendela — v3 lebih besar (s 1.15): kaki di garis lantai (y 281 + 190×1.15 ≈ 500)
+  drawRatna(945, 281, 1.15, state.time);
   // lentera amber di atas meja kecil — apinya berkerlip ditiup angin malam
   lanternGlow(190, 470, 90, 0.8 * flame(2.7));
   ctx.fillStyle = '#141c30'; ctx.fillRect(180, 470, 20, 40);
@@ -1382,6 +1640,27 @@ function drawTrain(t, dt) {
   ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2; rr(cx - w / 2, cy - h / 2, w, h, 12 * s); ctx.stroke();
   ctx.fillStyle = PAL.gold;
   for (let i = 0; i < 4; i++) ctx.fillRect(cx - w / 2 + 22 * s + i * 70 * s, cy - h / 2 + 19.5 * s, 40 * s, 26 * s);
+  // kondektur di jendela kabin (v3): siluet yang melongok keluar + lentera
+  // kecil — figur kedua yang hidup, baru terbaca saat kereta cukup dekat
+  if (t > 0.45) {
+    const ca = Math.min(1, (t - 0.45) / 0.3);
+    ctx.save(); ctx.globalAlpha = alpha * ca;
+    const wx = cx + 82 * s, wy = cy - h / 2 + 19.5 * s; // jendela kabin (paling kanan)
+    ctx.fillStyle = '#0d1120';
+    ctx.beginPath();
+    ctx.moveTo(wx + 2 * s, wy + 26 * s);
+    ctx.lineTo(wx + 6 * s, wy + 12 * s);
+    ctx.lineTo(wx + 34 * s, wy + 12 * s);
+    ctx.lineTo(wx + 38 * s, wy + 26 * s);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8c39a'; ell(cx + 102 * s, wy - 4 * s, 8 * s, 9 * s); ctx.fill();
+    ctx.strokeStyle = '#0d1120'; ctx.lineWidth = 2 * s; ell(cx + 102 * s, wy - 4 * s, 8 * s, 9 * s); ctx.stroke();
+    ctx.fillStyle = '#0d1120';
+    ctx.beginPath(); ctx.arc(cx + 102 * s, wy - 6 * s, 9 * s, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx + 92 * s, wy - 8 * s, 20 * s, 3 * s);
+    ctx.fillStyle = PAL.gold; ell(cx + 118 * s, wy + 16 * s, 4 * s, 5 * s); ctx.fill();
+    ctx.restore();
+  }
   // halo di tiap lampu depan (sorot kuning yang menembus kabut)
   [-42, 42].forEach(dx => {
     const hl = ctx.createRadialGradient(cx + dx * s, cy, 2, cx + dx * s, cy, 34 * s);
@@ -1515,12 +1794,12 @@ function drawPlatform(dt) {
   skyG.addColorStop(0.85, '#B88A68');
   skyG.addColorStop(1, '#B7936F');
   ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, 420);
-  // bulan kecil
-  ctx.fillStyle = 'rgba(242,232,213,0.25)'; ell(1120, 72, 26, 26); ctx.fill();
-  ctx.fillStyle = '#f2e8d5'; ell(1120, 72, 17, 17); ctx.fill();
+  // bulan kecil (digeser ke bawah — topbar dua baris v3 menutupi langit sampai ~77px)
+  ctx.fillStyle = 'rgba(242,232,213,0.25)'; ell(1120, 105, 26, 26); ctx.fill();
+  ctx.fillStyle = '#f2e8d5'; ell(1120, 105, 17, 17); ctx.fill();
   // burung-burung di langit senja
   ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  [[240, 120], [300, 96], [880, 150], [940, 122], [700, 80]].forEach(b => {
+  [[240, 120], [300, 96], [880, 150], [940, 122], [700, 115]].forEach(b => {
     ctx.beginPath();
     ctx.moveTo(b[0] - 9, b[1]); ctx.quadraticCurveTo(b[0] - 3, b[1] - 7, b[0], b[1]);
     ctx.quadraticCurveTo(b[0] + 3, b[1] - 7, b[0] + 9, b[1]); ctx.stroke();
@@ -1671,31 +1950,32 @@ function drawPlatform(dt) {
   ctx.fillStyle = '#1c1c34'; ctx.font = '11px Georgia';
   ctx.fillText('HALIMUN →', 198, 250); ctx.fillText('BANDUNG', 198, 266);
   ctx.fillText('Peron 4', 198, 288);
-  // tiang sinyal + lampu — di samping rel (bukan di tengah rel), alas di lantai
-  ctx.fillStyle = '#141a26'; ctx.fillRect(772, 90, 16, 340);
-  ctx.fillStyle = PAL.sky; rr(736, 66, 88, 60, 8); ctx.fill();
-  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(736, 66, 88, 60, 8); ctx.stroke();
+  // tiang sinyal + lampu — di samping rel (bukan di tengah rel), alas di lantai;
+  // rakitan digeser ke bawah (v3): topbar dua baris menutupi langit sampai ~77px
+  ctx.fillStyle = '#141a26'; ctx.fillRect(772, 112, 16, 318);
+  ctx.fillStyle = PAL.sky; rr(736, 88, 88, 60, 8); ctx.fill();
+  ctx.strokeStyle = PAL.panelLine; ctx.lineWidth = 2; rr(736, 88, 88, 60, 8); ctx.stroke();
   const lampOn = state.flags.signalGreen;
   const lampCol = lampOn ? '#39ff6a' : '#ff3b30';
-  const glow = ctx.createRadialGradient(780, 96, 2, 780, 96, lampOn ? 90 : 46);
+  const glow = ctx.createRadialGradient(780, 118, 2, 780, 118, lampOn ? 90 : 46);
   glow.addColorStop(0, lampOn ? 'rgba(80,255,120,0.95)' : 'rgba(255,60,50,0.8)');
   glow.addColorStop(1, 'rgba(255,60,50,0)');
-  ctx.fillStyle = glow; ell(780, 96, lampOn ? 90 : 46, lampOn ? 90 : 46); ctx.fill();
-  ctx.fillStyle = lampCol; ell(780, 96, 20, 20); ctx.fill();
-  ctx.strokeStyle = '#0c0c14'; ctx.lineWidth = 3; ell(780, 96, 20, 20); ctx.stroke();
+  ctx.fillStyle = glow; ell(780, 118, lampOn ? 90 : 46, lampOn ? 90 : 46); ctx.fill();
+  ctx.fillStyle = lampCol; ell(780, 118, 20, 20); ctx.fill();
+  ctx.strokeStyle = '#0c0c14'; ctx.lineWidth = 3; ell(780, 118, 20, 20); ctx.stroke();
   ctx.fillStyle = PAL.gold; ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText(lampOn ? 'HIJAU' : 'MERAH', 780, 150);
+  ctx.fillText(lampOn ? 'HIJAU' : 'MERAH', 780, 172);
   // kilat dramatis saat lampu berubah hijau: cincin glow mengembang + kilat terang
   if (state.signalFlash > 0) {
     const f = state.signalFlash; // 1 -> 0 selama ~1,2 detik
     const ringR = 26 + (1 - f) * 130;
     ctx.save(); ctx.globalAlpha = f;
     ctx.strokeStyle = 'rgba(190,255,200,0.95)'; ctx.lineWidth = 5;
-    ell(780, 96, ringR, ringR); ctx.stroke();
-    const fg = ctx.createRadialGradient(780, 96, 2, 780, 96, 120);
+    ell(780, 118, ringR, ringR); ctx.stroke();
+    const fg = ctx.createRadialGradient(780, 118, 2, 780, 118, 120);
     fg.addColorStop(0, 'rgba(220,255,220,' + (0.65 * f) + ')');
     fg.addColorStop(1, 'rgba(120,255,140,0)');
-    ctx.fillStyle = fg; ell(780, 96, 120, 120); ctx.fill();
+    ctx.fillStyle = fg; ell(780, 118, 120, 120); ctx.fill();
     ctx.restore();
   }
   // cahaya hangat pada tuas — hotspot terbaca dari objeknya, tanpa kotak
@@ -1732,7 +2012,7 @@ function drawPlatform(dt) {
   // ~1,5 detik): dinding + lantai ikut disinari, bukan hanya lampunya
   const w = state.signalWash;
   if (w > 0) {
-    const wash = ctx.createRadialGradient(780, 96, 60, 780, 96, 820);
+    const wash = ctx.createRadialGradient(780, 118, 60, 780, 118, 820);
     wash.addColorStop(0, 'rgba(90,255,130,' + (0.17 * w).toFixed(3) + ')');
     wash.addColorStop(0.45, 'rgba(90,255,130,' + (0.08 * w).toFixed(3) + ')');
     wash.addColorStop(1, 'rgba(90,255,130,0)');
@@ -1753,6 +2033,12 @@ function drawOffice(dt) {
   paintWall('#101728', '#101728');
   paintStoneFloor(540);
   wallBaseShadow(540);
+  // cuci cahaya painterly (v3): hangat dari lampu gantung — gradien tipis,
+  // sangat redup supaya bata + lantai batu ronde 9-10 tetap terbaca
+  const warmO = ctx.createRadialGradient(640, 120, 20, 640, 120, 520);
+  warmO.addColorStop(0, 'rgba(247,195,111,0.05)');
+  warmO.addColorStop(1, 'rgba(247,195,111,0)');
+  ctx.fillStyle = warmO; ctx.fillRect(0, 0, W, 540);
   // bayangan kontak + light pool (referensi) — di atas lantai, di bawah objek:
   // peta, lemari arsip, gantungan mantel, meja kerja, telegraf.
   contactShadow(990, 292, 240, 0.3);   // peta dinding
@@ -1826,10 +2112,11 @@ function drawOffice(dt) {
   // lentera meja — apinya berkerlip ditiup angin malam
   lanternGlow(760, 380, 80, 0.7 * flame(5.1));
   ctx.fillStyle = PAL.gold; ell(760, 380, 8, 11); ctx.fill();
-  // lampu gantung (emas #F5C542) — apinya berkerlip ditiup angin malam
-  lanternGlow(640, 60, 120, 0.5 * flame(8.4));
-  ctx.strokeStyle = '#141c30'; ctx.lineWidth = 3; line(640, 0, 640, 44); ctx.stroke();
-  ctx.fillStyle = PAL.gold; ell(640, 56, 12, 16); ctx.fill();
+  // lampu gantung (emas #F5C542) — digeser ke bawah: topbar dua baris v3
+  // menutupi langit-langit sampai ~77px; apinya berkerlip ditiup angin malam
+  lanternGlow(640, 100, 120, 0.5 * flame(8.4));
+  ctx.strokeStyle = '#141c30'; ctx.lineWidth = 3; line(640, 0, 640, 100); ctx.stroke();
+  ctx.fillStyle = PAL.gold; ell(640, 100, 12, 16); ctx.fill();
   drawNavDoor(10, 300, '←', 'TUNGGU');
 }
 
@@ -1977,29 +2264,33 @@ function applyShot(shot) {
   state.hintGlow = false; // screenshot dalam keadaan DEFAULT: tanpa sorot, tanpa kotak
   if (shot === 'cover') {
     state.scene = 'waiting';
+    state.flags.talkedRatna = true; state.flags.ticketFound = true;
     giveItem('ticket');
-    say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam sudah berhenti di 23:45… tapi kereta itu pasti datang. Ia selalu datang.”');
+    say(t('ratna'), '“Selamat malam. Kau juga menunggu kereta terakhir, ya? Jam dinding sudah berdetak lagi, dan kereta itu pasti datang. Ia selalu datang.”');
   } else if (shot === 'office') {
     state.scene = 'office';
-    giveItem('ticket');
-    state.flags.telegraphRead = true;
-    addJournal('Pesan Telegraf', 'Mesin mencetak berulang: “TIGA … SATU … DUA.” Tiga — satu — dua. Itu urutan tuas sinyal.');
-    addJournal('Tiket Sobek', '“Peron 4, Kursi 7, Gerbong 2.” Tiga angka: 4 — 7 — 2. Mungkin kode sesuatu?');
+    state.flags.talkedRatna = true; state.flags.ticketFound = true;
+    state.flags.suitcaseOpen = true; state.flags.telegraphRead = true;
+    giveItem('ticket'); giveItem('key'); giveItem('letter'); giveItem('padlock');
     // dialog telegraf terlihat, scene kantor tetap kelihatan (bukan panel jurnal)
     say(t('telegraph'), 'Mesin telegraf berdetak pelan, lalu mencetak selembar kertas: “TIGA … SATU … DUA. — TIGA … SATU … DUA.”');
     say(t('narrator'), 'Tiga — satu — dua. Pesan itu tercatat di jurnalmu. Pasti ini urutan tuas di peron.');
   } else if (shot === 'platform') {
     state.scene = 'platform';
-    giveItem('ticket'); giveItem('key'); giveItem('letter');
-    state.flags.suitcaseOpen = true; state.flags.leverBoxOpen = true;
+    state.flags.talkedRatna = true; state.flags.ticketFound = true;
+    state.flags.suitcaseOpen = true; state.flags.telegraphRead = true;
+    state.flags.drawerOpen = true; state.flags.leverBoxOpen = true;
+    giveItem('ticket'); giveItem('key'); giveItem('letter'); giveItem('padlock');
     state.selected = 'key';
     state.levers = [1, 1, 1];
     renderInventory();
   } else if (shot === 'finale') {
     state.scene = 'platform';
-    giveItem('ticket'); giveItem('key'); giveItem('letter');
-    state.flags.suitcaseOpen = true; state.flags.leverBoxOpen = true;
+    state.flags.talkedRatna = true; state.flags.ticketFound = true;
+    state.flags.suitcaseOpen = true; state.flags.telegraphRead = true;
+    state.flags.drawerOpen = true; state.flags.leverBoxOpen = true;
     state.flags.signalGreen = true; state.flags.trainArrived = true;
+    giveItem('ticket'); giveItem('key'); giveItem('letter'); giveItem('padlock');
     state.trainT = 1;
     state.levers = [3, 1, 2];
     renderInventory();
@@ -2008,6 +2299,9 @@ function applyShot(shot) {
     $('finale-btn').textContent = t('finaleBtn');
     $('finale').classList.remove('hidden');
   }
+  // v3: jurnal + HUD mengikuti flags preset (jam/progres/objektif konsisten)
+  syncJournalToProgress();
+  renderHUD();
   $('scene-label').textContent = t('scene_' + state.scene);
 }
 
@@ -2021,7 +2315,7 @@ function init() {
   const shot = params.get('shot');
   if (shot) applyShot(shot);
   else {
-    say(t('narrator'), 'Stasiun Halimun, 23:45. Kabut menelan rel, jam dinding berhenti, dan kereta terakhir berangkat pukul 00:00. Nyalakan lampu sinyal hijau — lalu naiklah.');
+    say(t('narrator'), 'Stasiun Halimun, 23:45. Kabut menelan rel, jam dinding berdetak menuju tengah malam, dan kereta terakhir berangkat pukul 00:00. Nyalakan lampu sinyal hijau — lalu naiklah.');
   }
   requestAnimationFrame(frame);
 }

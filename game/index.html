@@ -11,16 +11,24 @@
   <canvas id="game" width="1280" height="720"></canvas>
 
   <div id="topbar">
-    <div id="title-wrap">
-      <div id="title">STASIUN KABUT <span>· Kereta Terakhir · 23:45</span></div>
-      <div id="goal">Tujuan: Nyalakan lampu hijau &amp; naik kereta terakhir</div>
+    <div id="toprow">
+      <div id="title-wrap">
+        <div id="title">STASIUN KABUT <span>· Kereta Terakhir · 23:45</span></div>
+        <div id="goal">Tujuan: Nyalakan lampu hijau &amp; naik kereta terakhir</div>
+      </div>
+      <div id="topbtns">
+        <button id="btn-journal" type="button">📖 Catatan</button>
+        <button id="btn-hint" type="button">💡 Petunjuk</button>
+        <button id="btn-lang" type="button">EN</button>
+        <button id="btn-sound" type="button">🔊 Suara: Nyala</button>
+        <button id="btn-full" type="button" title="Layar penuh">⛶</button>
+      </div>
     </div>
-    <div id="topbtns">
-      <button id="btn-journal" type="button">📖 Catatan</button>
-      <button id="btn-hint" type="button">💡 Petunjuk</button>
-      <button id="btn-lang" type="button">EN</button>
-      <button id="btn-sound" type="button">🔊 Suara: Nyala</button>
-      <button id="btn-full" type="button" title="Layar penuh">⛶</button>
+    <div id="hud">
+      <span class="hud-chip" id="hud-clock">🕐 23:45 · 15 mnt lagi</span>
+      <span class="hud-chip" id="hud-steps">✓ 0/8 langkah</span>
+      <span class="hud-chip" id="hud-inv">🎒 1/6</span>
+      <span class="hud-chip" id="hud-obj">🎯 Bicara dengan Ratna</span>
     </div>
   </div>
 
@@ -35,6 +43,7 @@
       <div id="dialog-main">
         <div id="dialog-speaker">Narasi</div>
         <div id="dialog-text"></div>
+        <div id="dialog-memory" class="hidden"></div>
       </div>
     </div>
     <div id="dialog-next">Klik atau tekan Spasi</div>

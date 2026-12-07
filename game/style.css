@@ -18,13 +18,24 @@ body {
 
 #topbar {
   position: absolute; top: 0; left: 0; right: 0;
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 14px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 8px 14px;
   background: rgba(20,30,42,.92);
   border-bottom: 1px solid #4a3d22;
   box-shadow: 0 4px 16px rgba(0,0,0,.45);
   pointer-events: none;
 }
+#toprow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+/* HUD sistem v3: jam + countdown, progres langkah, isi tas, objektif saat ini.
+   Satu baris di bawah judul — satu screenshot langsung terbaca padat. */
+#hud { display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.hud-chip {
+  background: rgba(10,16,28,.85); border: 1px solid #c9a227; border-radius: 999px;
+  color: #f2e8d5; font-size: 12px; letter-spacing: 0.5px; padding: 3px 10px;
+  white-space: nowrap; text-shadow: 0 1px 3px #000;
+}
+#hud-clock { color: #F7C36F; font-weight: bold; }
+#hud-obj { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #d8b96a; font-style: italic; }
 #title-wrap { display: flex; flex-direction: column; gap: 1px; pointer-events: none; }
 #title { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #F7C36F;
   text-shadow: 0 2px 6px #000; }
@@ -43,7 +54,7 @@ button:hover { background: #1a2540; border-color: #F7C36F; }
 button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 
 #scene-label {
-  position: absolute; top: 66px; left: 14px;
+  position: absolute; top: 88px; left: 14px;
   font-size: 15px; font-style: italic; color: #aebadb;
   text-shadow: 0 1px 4px #000; pointer-events: none;
 }
@@ -70,6 +81,15 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 #dialog-main { flex: 1; min-width: 0; }
 #dialog-speaker { color: #F7C36F; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; padding-right: 110px; }
 #dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; color: #f5ead2; }
+/* Strip ingatan Ratna v3: fakta yang ia ketahui soal progres pemain — hanya
+   muncul saat Ratna yang bicara, ikut tersembunyi saat dialog diciutkan. */
+#dialog-memory { margin-top: 8px; font-size: 11px; color: #c9a86a; line-height: 1.6; }
+#dialog-memory .mem-label { color: #8fa3c8; font-style: italic; margin-right: 4px; }
+#dialog-memory .mem-chip {
+  display: inline-block; border: 1px solid #6b5a2e; border-radius: 999px;
+  color: #F7C36F; padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap;
+  background: rgba(247,195,111,.08);
+}
 #dialog-next { text-align: right; font-size: 12px; color: #8fa3c8; font-style: italic; }
 #dialog-tag {
   position: absolute; top: 10px; right: 48px; z-index: 7;
@@ -85,7 +105,8 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 }
 #dialog.collapsed { padding: 8px 44px 8px 14px; }
 #dialog.collapsed #dialog-text, #dialog.collapsed #dialog-next,
-#dialog.collapsed #dialog-portrait, #dialog.collapsed #dialog-tag { display: none; }
+#dialog.collapsed #dialog-portrait, #dialog.collapsed #dialog-tag,
+#dialog.collapsed #dialog-memory { display: none; }
 #dialog.collapsed #dialog-speaker { margin-bottom: 0; padding-right: 0; }
 
 /* Bilah inventaris gaya referensi: label + petunjuk di kiri, 6 slot bernomor,
@@ -142,6 +163,7 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
 #journal-body .j-entry { border-left: 3px solid #F5C542; padding: 6px 10px; margin-bottom: 10px;
   background: rgba(245,197,66,.06); }
 #journal-body .j-entry b { color: #F5C542; }
+#journal-body .j-entry .j-time { color: #8fa3c8; font-size: 12px; font-style: italic; }
 #journal-close { margin-top: 14px; display: block; margin-left: auto; margin-right: auto; }
 #finale-btn, #victory-restart { margin-top: 18px; display: block; margin-left: auto; margin-right: auto;
   font-size: 17px; padding: 10px 22px; }
@@ -171,12 +193,17 @@ button.selected { background: #F7C36F; color: #101E27; border-color: #F7C36F; }
   #dialog { order: 3; position: relative; left: auto; right: auto; bottom: auto;
     margin: 10px 10px 0; border-radius: 8px; padding: 12px 48px 10px 16px; }
   #inventory { order: 4; position: static; margin-top: 10px; height: 84px; padding: 8px 10px; }
-  /* Topbar satu baris saja — judul + goal disembunyikan, tombol ringkas 40px */
+  /* Topbar satu baris saja — judul + goal disembunyikan, tombol ringkas 40px.
+     HUD v3 tetap terlihat di bawah tombol (jam + progres + objektif); chip tas
+     disembunyikan di portrait karena bilah inventaris sudah terlihat di bawah. */
   #title-wrap { display: none; }
   #topbtns { gap: 6px; flex-wrap: nowrap; }
   #topbtns button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
   .kbd { display: none; }
-  #scene-label { top: 58px; font-size: 13px; }
+  #hud { gap: 6px; }
+  .hud-chip { font-size: 11px; padding: 2px 8px; }
+  #hud-inv { display: none; }
+  #scene-label { top: 92px; font-size: 13px; }
   /* Dialog portrait: potret lebih kecil, tag scene disembunyikan (sempit),
      font diperbesar (teks 15px, pembicara 14px, "klik atau tekan Spasi" 12px),
      tombol ▾ 36px, padding kanan 48px supaya teks tidak ke bawah tombol ▾. */
