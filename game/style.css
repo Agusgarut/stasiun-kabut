@@ -51,6 +51,21 @@ body {
   --torn-s: polygon(2px 1px, 22% 0, 48% 2px, 74% 0, calc(100% - 3px) 1px, calc(100% - 1px) 3px, calc(100% - 3px) 30%, calc(100% - 1px) 62%, calc(100% - 3px) calc(100% - 2px), 76% 100%, 50% calc(100% - 2px), 24% 100%, 3px calc(100% - 1px), 1px calc(100% - 3px), 3px 68%, 1px 36%, 3px 8%);
   --torn-top: polygon(4px 3px, 15% 0, 30% 4px, 45% 1px, 60% 3px, 75% 0, 88% 4px, calc(100% - 4px) 1px, 100% 6px, 100% 100%, 0 100%, 0 4px);
   --torn-bottom: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 4px) calc(100% - 1px), 88% calc(100% - 4px), 74% 100%, 60% calc(100% - 2px), 46% calc(100% - 4px), 32% 100%, 18% calc(100% - 2px), 5px calc(100% - 4px), 0 calc(100% - 6px));
+  /* v3.8 kertas dialog/modal ala spesifikasi Agus: krem antik #f4efe6, tinta
+     gelap #2b2b2b, merah tua #b32d2d untuk peringatan, selotip krem
+     kecokelatan rgba(230,220,200,0.55). Tepi sobek HALUS: polygon menelusuri
+     keempat sisi dengan langkah ~3% (atas/bawah) dan ~8% (kiri/kanan),
+     bergantian masuk-keluar 1–4px — dua varian fase berbeda supaya tiap jenis
+     kartu tidak identik. */
+  --paper38: #f4efe6;
+  --ink38: #2b2b2b;
+  --red38: #b32d2d;
+  --tape38: rgba(230, 220, 200, 0.55);
+  --tape38-edge: rgba(190, 175, 140, 0.45);
+  --tape38-tl: linear-gradient(135deg, transparent 0 30%, rgba(0,0,0,.10) 30% 33%, rgba(230,220,200,.55) 33% 55%, rgba(190,175,140,.45) 55% 59%, transparent 59%);
+  --tape38-tr: linear-gradient(45deg, transparent 0 30%, rgba(0,0,0,.10) 30% 33%, rgba(230,220,200,.55) 33% 55%, rgba(190,175,140,.45) 55% 59%, transparent 59%);
+  --torn-fine-a: polygon(0% 2px, 3% 0, 6% 3px, 9% 1px, 12% 4px, 15% 1px, 18% 3px, 21% 0, 24% 4px, 27% 1px, 30% 3px, 33% 0, 36% 4px, 39% 1px, 42% 3px, 45% 0, 48% 4px, 51% 1px, 54% 3px, 57% 0, 60% 4px, 63% 1px, 66% 3px, 69% 0, 72% 4px, 75% 1px, 78% 3px, 81% 0, 84% 4px, 87% 1px, 90% 3px, 93% 0, 96% 4px, 99% 1px, 100% 2px, calc(100% - 2px) 8%, 100% 16%, calc(100% - 3px) 24%, calc(100% - 1px) 32%, calc(100% - 4px) 40%, calc(100% - 2px) 48%, 100% 56%, calc(100% - 3px) 64%, calc(100% - 1px) 72%, calc(100% - 4px) 80%, calc(100% - 2px) 88%, 100% 96%, 97% 100%, 94% calc(100% - 3px), 91% calc(100% - 1px), 88% calc(100% - 4px), 85% 100%, 82% calc(100% - 2px), 79% calc(100% - 4px), 76% calc(100% - 1px), 73% 100%, 70% calc(100% - 3px), 67% calc(100% - 1px), 64% calc(100% - 4px), 61% 100%, 58% calc(100% - 2px), 55% calc(100% - 4px), 52% calc(100% - 1px), 49% 100%, 46% calc(100% - 3px), 43% calc(100% - 1px), 40% calc(100% - 4px), 37% 100%, 34% calc(100% - 2px), 31% calc(100% - 4px), 28% calc(100% - 1px), 25% 100%, 22% calc(100% - 3px), 19% calc(100% - 1px), 16% calc(100% - 4px), 13% 100%, 10% calc(100% - 2px), 7% calc(100% - 4px), 4% calc(100% - 1px), 1% 100%, 0% calc(100% - 2px), 2px 92%, 0 84%, 3px 76%, 1px 68%, 4px 60%, 2px 52%, 0 44%, 3px 36%, 1px 28%, 4px 20%, 2px 12%, 0 6%);
+  --torn-fine-b: polygon(0% 0, 3% 4px, 6% 1px, 9% 3px, 12% 0, 15% 4px, 18% 2px, 21% 3px, 24% 0, 27% 4px, 30% 1px, 33% 3px, 36% 0, 39% 4px, 42% 2px, 45% 3px, 48% 0, 51% 4px, 54% 1px, 57% 3px, 60% 0, 63% 4px, 66% 2px, 69% 3px, 72% 0, 75% 4px, 78% 1px, 81% 3px, 84% 0, 87% 4px, 90% 2px, 93% 3px, 96% 0, 99% 4px, 100% 1px, calc(100% - 3px) 8%, calc(100% - 1px) 16%, 100% 24%, calc(100% - 4px) 32%, calc(100% - 2px) 40%, calc(100% - 1px) 48%, calc(100% - 3px) 56%, 100% 64%, calc(100% - 4px) 72%, calc(100% - 2px) 80%, calc(100% - 1px) 88%, calc(100% - 3px) 96%, 97% calc(100% - 2px), 94% 100%, 91% calc(100% - 4px), 88% calc(100% - 1px), 85% calc(100% - 3px), 82% 100%, 79% calc(100% - 2px), 76% calc(100% - 4px), 73% calc(100% - 1px), 70% calc(100% - 3px), 67% 100%, 64% calc(100% - 2px), 61% calc(100% - 4px), 58% calc(100% - 1px), 55% calc(100% - 3px), 52% 100%, 49% calc(100% - 2px), 46% calc(100% - 4px), 43% calc(100% - 1px), 40% calc(100% - 3px), 37% 100%, 34% calc(100% - 2px), 31% calc(100% - 4px), 28% calc(100% - 1px), 25% calc(100% - 3px), 22% 100%, 19% calc(100% - 2px), 16% calc(100% - 4px), 13% calc(100% - 1px), 10% calc(100% - 3px), 7% 100%, 4% calc(100% - 2px), 1% calc(100% - 4px), 0% calc(100% - 1px), 3px 92%, 1px 84%, 0 76%, 4px 68%, 2px 60%, 0 52%, 3px 44%, 1px 36%, 4px 28%, 2px 20%, 0 12%, 3px 6%);
 }
 .paper-tex {
   background-color: var(--paper);
@@ -184,24 +199,57 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #hotspot-tip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 9px; margin-left: -1px; background: var(--ink); }
 #hotspot-tip::before { content: ""; position: absolute; left: 50%; top: calc(100% + 8px); width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--red); }
 
+/* v3.8 pembungkus kertas: TANPA clip-path supaya selotip ::before/::after
+   bisa menonjol keluar dari pinggiran kertas yang disobek — selotip yang
+   menempel di dalam kertas (background) akan ikut terpotong clip-path, jadi
+   selotip yang menonjol harus tinggal di pembungkus luar. Pembungkus tidak
+   menangkap klik (pointer-events none) supaya klik tetap sampai ke kertas
+   di dalamnya; kertasnya sendiri tetap bisa diklik. */
+.paper-wrap { position: relative; pointer-events: none; }
+.paper-wrap::before, .paper-wrap::after {
+  content: ""; position: absolute; z-index: 2; pointer-events: none;
+  width: 92px; height: 28px;
+  background: linear-gradient(180deg, rgba(230,220,200,.62), rgba(230,220,200,.45));
+  box-shadow: 0 1px 3px rgba(0,0,0,.28), inset 0 0 0 1px rgba(190,175,140,.25);
+}
+/* Selotip kiri atas + kanan bawah, miring 45° sejajar, pusatnya tepat di
+   sudut kertas supaya pita menyeberangi sudut dan menonjol keluar. */
+.paper-wrap::before { top: -13px; left: -32px; transform: rotate(45deg); }
+.paper-wrap::after { bottom: -13px; right: -32px; transform: rotate(45deg); }
+
 /* Kotak dialog: panel perkamen, border tinta 2px, potret bundar berbingkai
    navy, nama pembicara serif kapital, tag scene merah di kanan atas. */
+#dialog-wrap {
+  position: absolute; left: 4%; right: 4%; bottom: 118px; z-index: 6;
+  transform: rotate(-.4deg);
+}
+/* Sembunyikan pembungkus saat dialognya sendiri hidden — JS tetap menaruh
+   .hidden di #dialog, jadi kalau pembungkus tidak ikut disembunyikan,
+   selotipnya akan melayang di layar saat dialog tertutup. */
+#dialog-wrap:has(> #dialog.hidden) { display: none; }
 #dialog {
-  position: absolute; left: 4%; right: 4%; bottom: 118px;
+  position: relative; width: 100%; pointer-events: auto; /* v3.8: pembungkus
+    .paper-wrap memakai pointer-events none (supaya selotip tidak menangkap
+    klik) — pointer-events DIWARISKAN, jadi kertas di dalamnya harus
+    mengembalikan auto secara eksplisit, kalau tidak klik dialog tembus ke kanvas. */
+  /* v3.8: kertas dialog pakai palet spesifikasi Agus — krem antik #f4efe6,
+     tinta gelap #2b2b2b, merah tua #b32d2d. Variabel di-override di sini
+     supaya semua turunan (teks, border, aksen merah) ikut palet baru. */
+  --paper: var(--paper38); --paper-light: var(--paper38);
+  --ink: var(--ink38); --red: var(--red38);
   background-color: var(--paper);
   background-image:
-    var(--tape-tl), var(--tape-tr), var(--tape-tr), var(--tape-tl),
+    var(--tape38-tl), var(--tape38-tr), var(--tape38-tr), var(--tape38-tl),
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
   background-size: 6em 6em, 6em 6em, 6em 6em, 6em 6em, auto, auto;
   background-position: -0.7em -0.7em, calc(100% + 0.7em) -0.7em, -0.7em calc(100% + 0.7em), calc(100% + 0.7em) calc(100% + 0.7em), 0 0, 0 0;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
   border: 3px solid var(--ink); border-radius: 12px 7px 14px 6px / 7px 14px 6px 12px;
-  /* v3.7 kertas sobek: bayangan luar diganti drop-shadow (clip-path memotong
-     box-shadow). Selotip di dua pojok atas, di atas kertas. */
-  clip-path: var(--torn-a);
-  padding: 12px 16px 10px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.6)); cursor: pointer; z-index: 6;
-  transform: rotate(-.4deg);
+  /* v3.8 kertas sobek HALUS di keempat sisi + bayangan lembut spesifikasi
+     (0 8px 16px rgba(0,0,0,0.4)) lewat drop-shadow yang mengikuti siluet. */
+  clip-path: var(--torn-fine-a);
+  padding: 12px 16px 10px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.4)); cursor: pointer;
 }
 #dialog-body { display: flex; gap: 12px; align-items: flex-start; }
 #dialog-portrait { flex: none; width: 64px; height: 64px; margin-top: 2px;
@@ -222,6 +270,8 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 #dialog-memory .mem-chip:nth-child(odd) { transform: rotate(-1deg); }
 #dialog-memory .mem-chip:nth-child(even) { transform: rotate(1deg); }
 #dialog-next { text-align: right; font-size: 12px; color: var(--ink-mute); font-style: italic; }
+/* v3.8: teks redup di dalam dialog tetap gelap (bukan biru-abu), sesuai palet #2b2b2b. */
+#dialog #dialog-next, #dialog-memory .mem-label { color: rgba(43,43,43,.72); }
 #dialog-tag {
   position: absolute; top: 10px; right: 48px; z-index: 7;
   font-size: 12px; color: var(--red); background: var(--paper-deep);
@@ -311,11 +361,19 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 }
 /* Panel modal/jurnal/finale: perkamen + border tinta 2px, judul serif kapital
    navy dengan kotak merah di depan + garis merah di bawah (ala ALMANAC). */
+/* Lebar pindah ke pembungkus (persen dihitung terhadap overlay, bukan
+   terhadap pembungkus yang lebarnya mengikuti isi). */
+#modal-wrap, #journal-wrap, #victory-wrap { width: min(620px, 88%); }
+#finale-wrap { width: min(680px, 90%); }
 #modal-box, #journal-box, #finale-box, #victory-box {
-  width: min(620px, 88%);
+  width: 100%; pointer-events: auto; /* v3.8: lihat catatan di #dialog —
+    kertas di dalam .paper-wrap harus mengembalikan pointer-events auto. */
+  /* v3.8: palet spesifikasi Agus, sama seperti dialog. */
+  --paper: var(--paper38); --paper-light: var(--paper38);
+  --ink: var(--ink38); --red: var(--red38);
   background-color: var(--paper);
   background-image:
-    var(--tape-tl), var(--tape-tr), var(--tape-tr), var(--tape-tl),
+    var(--tape38-tl), var(--tape38-tr), var(--tape38-tr), var(--tape38-tl),
     radial-gradient(ellipse at 50% 38%, rgba(255,255,255,.38), rgba(120,90,40,.10) 78%),
     repeating-linear-gradient(0deg, rgba(120,90,40,.028) 0 2px, transparent 2px 5px);
   background-size: 6em 6em, 6em 6em, 6em 6em, 6em 6em, auto, auto;
@@ -323,16 +381,20 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
   border: 3px solid var(--ink);
   border-radius: 4px; padding: 24px 26px;
-  /* v3.7 kertas sobek: bayangan luar diganti drop-shadow (clip-path memotong
-     box-shadow). */
-  clip-path: var(--torn-a);
-  filter: drop-shadow(0 10px 24px rgba(0,0,0,.8));
+  /* v3.8 kertas sobek HALUS di keempat sisi + bayangan lembut spesifikasi. */
+  clip-path: var(--torn-fine-b);
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,.4));
 }
-/* Panel modal sedikit miring + sudut tidak beraturan (v3.5, hand-drawn). */
-#modal-box { transform: rotate(-.5deg); border-radius: 14px 9px 16px 8px / 9px 16px 8px 14px; }
-#journal-box { transform: rotate(.45deg); border-radius: 9px 15px 8px 16px / 15px 8px 16px 9px; clip-path: var(--torn-b); /* v3.7 varian sobek kedua */ }
-#finale-box { transform: rotate(-.4deg); border-radius: 13px 8px 15px 9px / 8px 15px 9px 13px; }
-#victory-box { transform: rotate(.5deg); border-radius: 8px 14px 9px 15px / 14px 9px 15px 8px; }
+/* Panel modal sedikit miring + sudut tidak beraturan (v3.5, hand-drawn) —
+   v3.8 miringnya pindah ke pembungkus supaya selotip ikut miring bersama kertas. */
+#modal-wrap { transform: rotate(-.5deg); }
+#journal-wrap { transform: rotate(.45deg); }
+#finale-wrap { transform: rotate(-.4deg); }
+#victory-wrap { transform: rotate(.5deg); }
+#modal-box { border-radius: 14px 9px 16px 8px / 9px 16px 8px 14px; }
+#journal-box { border-radius: 9px 15px 8px 16px / 15px 8px 16px 9px; clip-path: var(--torn-fine-a); }
+#finale-box { border-radius: 13px 8px 15px 9px / 8px 15px 9px 13px; }
+#victory-box { border-radius: 8px 14px 9px 15px / 14px 9px 15px 8px; clip-path: var(--torn-fine-a); }
 #modal-title, #journal-title, #finale-title, #victory-title {
   font-family: 'Stasiun Display', Georgia, serif;
   font-size: 27px; color: var(--ink); letter-spacing: 3px; font-weight: 900;
@@ -348,7 +410,7 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
 }
 #modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 #journal-body { max-height: 300px; overflow-y: auto; }
-#journal-body .j-entry { border-left: 3px solid var(--red); border-bottom: 1px solid rgba(34,48,79,.25); /* v3.7 pemisah tipis antar-baris isi */ padding: 6px 10px; margin-bottom: 10px;
+#journal-body .j-entry { border-left: 3px solid var(--red); border-bottom: 1px solid rgba(43,43,43,.25); /* v3.8 pemisah tipis gelap antar-baris isi */ padding: 6px 10px; margin-bottom: 10px;
   background: rgba(179,64,46,.06); }
 #journal-body .j-entry:nth-child(odd) { transform: rotate(-.4deg); }
 #journal-body .j-entry:nth-child(even) { transform: rotate(.4deg); }
@@ -367,7 +429,6 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   font-size: 19px; padding: 11px 24px; }
 /* Finale: banner di atas kereta yang tiba supaya lokomotif + sorot tetap terlihat */
 #finale { background: rgba(5,5,16,0.30); align-items: flex-end; padding-bottom: 240px; }
-#finale-box { width: min(680px, 90%); }
 #victory-sub { text-align: center; margin-top: 10px; color: var(--ink-mute); font-style: italic; }
 #victory-title { font-size: 38px; }
 
@@ -388,8 +449,10 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   #stage { display: flex; flex-direction: column; height: auto; }
   #topbar { position: static; order: 1; padding: 8px 10px; }
   #game { order: 2; width: 100%; height: auto; flex: none; }
-  #dialog { order: 3; position: relative; left: auto; right: auto; bottom: auto;
-    margin: 10px 10px 0; border-radius: 4px; padding: 12px 48px 10px 16px; }
+  #dialog-wrap { order: 3; position: relative; left: auto; right: auto; bottom: auto;
+    margin: 10px 10px 0; transform: none; }
+  #dialog { position: relative; left: auto; right: auto; bottom: auto;
+    margin: 0; border-radius: 4px; padding: 12px 48px 10px 16px; }
   #inventory { order: 4; position: static; margin-top: 10px; height: 84px; padding: 8px 10px; }
   /* Topbar satu baris saja — judul + goal disembunyikan, tombol ringkas 40px.
      HUD v3 tetap terlihat di bawah tombol (jam + progres + objektif); chip tas
@@ -427,6 +490,11 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   #hud-obj { transform: rotate(.5deg); }
   #topbtns button:nth-child(odd), #topbtns button:nth-child(even) { transform: none; }
   #dialog { transform: none; }
+  /* v3.8 portrait: selotip pembungkus diperkecil supaya tidak meluber jauh
+     melewati tepi layar. */
+  .paper-wrap::before, .paper-wrap::after { width: 64px; height: 22px; }
+  .paper-wrap::before { top: -10px; left: -22px; }
+  .paper-wrap::after { bottom: -10px; right: -22px; }
   /* v3.7 portrait: selotip dialog diperkecil (4em). */
   #dialog { background-size: 4em 4em, 4em 4em, 4em 4em, 4em 4em, auto, auto; }
   .inv-slot:nth-child(odd) { transform: rotate(-.5deg); }
@@ -447,6 +515,8 @@ button.selected { background: var(--ink); color: var(--paper-light); border-colo
   display: flex; align-items: center; justify-content: center; text-shadow: var(--engrave-red); -webkit-text-stroke: .5px var(--red); paint-order: stroke fill;
 }
 .modal-note { text-align: center; color: var(--ink-mute); font-style: italic; font-size: 14px; margin-top: 8px; }
+/* v3.8: teks redup di dalam modal/victory tetap gelap, sesuai palet #2b2b2b. */
+#modal-box .modal-note, #victory-sub { color: rgba(43,43,43,.72); }
 .lever-row { display: flex; gap: 26px; justify-content: center; margin: 14px 0; }
 .lever-btn { text-align: center; }
 .lever-btn:nth-child(odd) { transform: rotate(-1deg); }
