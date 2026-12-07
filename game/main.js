@@ -31,7 +31,7 @@ function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(
 const T = {
   id: {
     title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir · 23:45',
-    journal: '📖 Catatan', hint: '💡 Petunjuk', soundOn: '🔊 Suara: Nyala', soundOff: '🔇 Suara: Mati',
+    journal: '📖 Catatan', hint: '💡 Tunjukkan Petunjuk', soundOn: '🔊 Suara: Nyala', soundOff: '🔇 Suara: Mati',
     bag: 'Tas', invHint: 'Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa',
     next: '▼ klik untuk lanjut', close: 'Tutup',
     scene_waiting: 'Ruang Tunggu — Stasiun Halimun', scene_platform: 'Peron — Rel ke Kabut', scene_office: 'Ruang Kepala Stasiun',
@@ -64,7 +64,7 @@ const T = {
   },
   en: {
     title: 'MIST STATION', subtitle: 'The Last Train · 23:45',
-    journal: '📖 Journal', hint: '💡 Hint', soundOn: '🔊 Sound: On', soundOff: '🔇 Sound: Off',
+    journal: '📖 Journal', hint: '💡 Show Hints', soundOn: '🔊 Sound: On', soundOff: '🔇 Sound: Off',
     bag: 'Bag', invHint: 'Click an item, then click a place to use it · Right-click an item to inspect it',
     next: '▼ click to continue', close: 'Close',
     scene_waiting: 'Waiting Room — Halimun Station', scene_platform: 'Platform — Rails into the Fog', scene_office: 'Station Master’s Office',
@@ -113,7 +113,10 @@ const state = {
   journal: [],                // {title, text}
   dialogQueue: [], dialogOpen: false,
   hover: null,                // hotspot id di bawah kursor
-  showAllLabels: false,       // mode screenshot: semua label hotspot terlihat
+  mouse: { x: 0, y: 0 },      // posisi kursor dalam koordinat game (1280x720)
+  hintGlow: false,            // sorot halus semua hotspot (tombol Petunjuk / mode screenshot)
+  trainT: 0,                  // progres kereta mendekat 0..1
+  trainApproaching: false,    // kereta sedang mendekat di peron
   fade: 0, fadeDir: 0, fadeTarget: null,
   time: 0,
 };
@@ -317,7 +320,7 @@ const HOTSPOTS = {
   ],
   office: [
     { id: 'telegraph', x: 480, y: 300, w: 220, h: 150, label: () => L('Mesin Telegraf', 'Telegraph Machine'), action: readTelegraph },
-    { id: 'drawer', x: 560, y: 420, w: 110, h: 50, hidden: true, label: () => L('Laci Meja', 'Desk Drawer'), action: openDrawer },
+    { id: 'drawer', x: 560, y: 420, w: 110, h: 76, hidden: true, label: () => L('Laci Meja', 'Desk Drawer'), action: openDrawer },
     { id: 'desk', x: 380, y: 380, w: 420, h: 130, label: () => L('Meja Kerja', 'Work Desk'), action: examineDesk },
     { id: 'map', x: 880, y: 110, w: 220, h: 180, label: () => L('Peta Dinding', 'Wall Map'), action: examineMap },
     { id: 'cabinet', x: 150, y: 180, w: 140, h: 280, label: () => L('Lemari Arsip', 'Archive Cabinet'), action: examineCabinet },
@@ -569,19 +572,24 @@ function checkLevers() {
     sfx.success();
     setTimeout(() => sfx.whistle(), 600);
     say(t('narrator'), t('leverRight'));
-    setTimeout(() => {
-      state.flags.trainArrived = true;
-      $('finale-text').textContent = t('finaleText');
-      $('finale-title').textContent = t('finaleTitle');
-      $('finale-btn').textContent = t('finaleBtn');
-      $('finale').classList.remove('hidden');
-    }, 1800);
+    // kereta mendekat perlahan dari kabut; pop-up baru muncul saat tiba
+    state.trainApproaching = true;
+    state.trainT = 0;
   } else if (state.levers.every(v => v !== 1) || state.levers[0] === 3 || state.levers[1] === 1 || state.levers[2] === 2) {
     // hanya beri umpan balik bila pemain sudah menggerakkan tuas
     if (state.levers.join('') !== '111') {
       // diam dulu — pemain masih bereksperimen; petunjuk lewat tombol Petunjuk
     }
   }
+}
+function arriveTrain() {
+  state.trainApproaching = false;
+  state.flags.trainArrived = true;
+  state.trainT = 1;
+  $('finale-text').textContent = t('finaleText');
+  $('finale-title').textContent = t('finaleTitle');
+  $('finale-btn').textContent = t('finaleBtn');
+  $('finale').classList.remove('hidden');
 }
 function examineSchedule() {
   sfx.click();
@@ -609,6 +617,7 @@ function examineTracks() {
 }
 
 /* ---------------- Petunjuk bertingkat ---------------- */
+let hintTimer = null;
 function giveHint() {
   sfx.click();
   const f = state.flags, id = state.lang === 'id';
@@ -621,8 +630,10 @@ function giveHint() {
   else if (!f.signalGreen) msg = id ? 'Atur tuas sesuai sandi telegraf: tuas 1 ATAS, tuas 2 BAWAH, tuas 3 TENGAH. Klik tuas untuk mengubah posisinya.' : 'Set the levers to the telegraph code: lever 1 UP, lever 2 DOWN, lever 3 MIDDLE. Click a lever to change its position.';
   else msg = id ? 'Kereta datang! Naiklah sebelum tengah malam.' : 'The train is coming! Board before midnight.';
   say(t('hintTitle'), msg);
-  state.showAllLabels = true; // sorot hotspot: tampilkan semua label sebentar
-  setTimeout(() => { state.showAllLabels = false; }, 6000);
+  // sorot halus semua hotspot 6 detik (tanpa kotak garis, tanpa label permanen)
+  state.hintGlow = true;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { state.hintGlow = false; }, 6000);
 }
 $('btn-hint').addEventListener('click', giveHint);
 
@@ -870,6 +881,39 @@ function drawNavDoor(x, y, arrow, label) {
   ctx.font = 'bold 13px Georgia'; ctx.fillText(label, x + 55, y + 92);
 }
 
+/* ---------------- Kereta mendekat ---------------- */
+function drawTrain(t) {
+  // t: 0 = jauh di kabut (kecil, redup) ... 1 = tiba di peron (besar, terang)
+  const s = 0.22 + 0.78 * t;                  // skala lokomotif
+  const cx = 640, cy = 400 - 60 * t;           // dari titik lenyap rel menuju tengah peron
+  const w = 300 * s, h = 75 * s;
+  const pulse = 0.75 + Math.sin(state.time * 2.4) * 0.25;
+  const alpha = 0.25 + 0.75 * t;
+  // sorot lampu depan menembus kabut
+  const hg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 150 * s + 40);
+  hg.addColorStop(0, 'rgba(255,240,180,' + (0.95 * pulse * alpha) + ')');
+  hg.addColorStop(0.4, 'rgba(255,210,100,' + (0.4 * pulse * alpha) + ')');
+  hg.addColorStop(1, 'rgba(255,210,100,0)');
+  ctx.fillStyle = hg; ell(cx, cy, 150 * s + 40, 150 * s + 40); ctx.fill();
+  // dua berkas cahaya kuning ke arah rel
+  ctx.save(); ctx.globalAlpha = 0.30 * alpha;
+  ctx.fillStyle = 'rgba(255,225,140,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(cx - 42 * s, cy + 8 * s); ctx.lineTo(cx - 120 * s, cy + 150 * s); ctx.lineTo(cx + 20 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx + 42 * s, cy + 8 * s); ctx.lineTo(cx - 20 * s, cy + 150 * s); ctx.lineTo(cx + 120 * s, cy + 150 * s); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // badan lokomotif (siluet gelap) + jendela + dua lampu depan
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(30,32,52,0.92)'; rr(cx - w / 2, cy - h / 2, w, h, 12 * s); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,140,0.95)';
+  for (let i = 0; i < 4; i++) ctx.fillRect(cx - w / 2 + 22 * s + i * 70 * s, cy - h / 2 + 19.5 * s, 40 * s, 26 * s);
+  ctx.fillStyle = '#fff8d0';
+  ell(cx - 42 * s, cy, 14 * s, 14 * s); ctx.fill();
+  ell(cx + 42 * s, cy, 14 * s, 14 * s); ctx.fill();
+  ctx.restore();
+}
+
 /* ---------------- Scene: Peron ---------------- */
 function drawPlatform(dt) {
   paintWall('#141428', '#0c0c20');
@@ -887,18 +931,9 @@ function drawPlatform(dt) {
     const p = i / 7, y = 720 - p * 290, x1 = 430 + p * 170, x2 = 850 - p * 170;
     line(x1, y, x2, y); ctx.stroke();
   }
-  // cahaya depan kereta bila tiba (digambar lebih dulu agar tiang & tuas tetap di depan)
-  if (state.flags.trainArrived) {
-    const pulse = 0.75 + Math.sin(state.time * 2.4) * 0.25;
-    const hg = ctx.createRadialGradient(640, 340, 4, 640, 340, 150);
-    hg.addColorStop(0, 'rgba(255,240,180,' + (0.95 * pulse) + ')');
-    hg.addColorStop(0.4, 'rgba(255,210,100,' + (0.4 * pulse) + ')');
-    hg.addColorStop(1, 'rgba(255,210,100,0)');
-    ctx.fillStyle = hg; ell(640, 340, 150, 150); ctx.fill();
-    ctx.fillStyle = 'rgba(30,32,52,0.9)'; rr(490, 305, 300, 75, 12); ctx.fill();
-    ctx.fillStyle = 'rgba(255,220,140,0.95)';
-    for (let i = 0; i < 4; i++) ctx.fillRect(512 + i * 70, 322, 40, 26);
-    ctx.fillStyle = '#fff8d0'; ell(598, 340, 14, 14); ctx.fill(); ell(682, 340, 14, 14); ctx.fill();
+  // kereta mendekat dari kabut / tiba di peron (digambar lebih dulu agar tiang & tuas tetap di depan)
+  if (state.trainApproaching || state.flags.trainArrived) {
+    drawTrain(state.flags.trainArrived ? 1 : state.trainT);
   }
   // papan jadwal
   ctx.fillStyle = '#2c2114'; rr(180, 150, 140, 180, 6); ctx.fill();
@@ -1029,6 +1064,11 @@ function frame(ts) {
     state.fade -= dt * 2.2;
     if (state.fade <= 0) { state.fade = 0; state.fadeDir = 0; }
   }
+  // kereta mendekat: dari kabut (kecil, redup) sampai tiba di peron
+  if (state.trainApproaching) {
+    state.trainT = Math.min(1, state.trainT + dt / 4.5);
+    if (state.trainT >= 1) arriveTrain();
+  }
   ctx.clearRect(0, 0, W, H);
   if (state.scene === 'waiting') drawWaiting(dt);
   else if (state.scene === 'platform') drawPlatform(dt);
@@ -1044,26 +1084,23 @@ function frame(ts) {
 }
 function drawHotspotMarks() {
   const tip = $('hotspot-tip');
-  const showLabels = state.showAllLabels;
+  const glowAll = state.hintGlow;
   hotspotsHere().forEach(h => {
-    if (h.hidden && !showLabels) return;
+    if (h.hidden && !glowAll) return;
     const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
     const isHover = state.hover === h.id;
-    if (isHover || showLabels) {
+    if (isHover || glowAll) {
+      // sorot HALUS tanpa garis kotak: halo amber lembut mengikuti bentuk hotspot
       ctx.save();
-      ctx.strokeStyle = isHover ? 'rgba(255,217,138,0.95)' : 'rgba(255,217,138,0.45)';
-      ctx.lineWidth = isHover ? 3 : 2;
-      ctx.setLineDash([8, 6]);
+      ctx.shadowColor = 'rgba(255,205,110,0.9)';
+      ctx.shadowBlur = isHover ? 26 : 18;
+      ctx.strokeStyle = isHover ? 'rgba(255,222,150,0.95)' : 'rgba(255,205,110,0.55)';
+      ctx.lineWidth = isHover ? 2.5 : 2;
       rr(h.x, h.y, h.w, h.h, 10); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = isHover ? 'rgba(255,205,110,0.10)' : 'rgba(255,205,110,0.05)';
+      rr(h.x, h.y, h.w, h.h, 10); ctx.fill();
       ctx.restore();
-      // label di atas hotspot
-      ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center';
-      const label = h.label();
-      const tw = ctx.measureText(label).width + 18;
-      const lx = clamp(cx, tw / 2 + 4, W - tw / 2 - 4), ly = Math.max(52, h.y - 10);
-      ctx.fillStyle = 'rgba(10,10,26,0.9)'; rr(lx - tw / 2, ly - 20, tw, 24, 6); ctx.fill();
-      ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1; rr(lx - tw / 2, ly - 20, tw, 24, 6); ctx.stroke();
-      ctx.fillStyle = '#ffe9b8'; ctx.fillText(label, lx, ly - 3);
     } else {
       // titik denyut halus — hotspot terlihat bisa dipakai
       const pulse = 0.55 + Math.sin(state.time * 2 + cx) * 0.3;
@@ -1074,15 +1111,17 @@ function drawHotspotMarks() {
       ctx.restore();
     }
   });
-  // tooltip mengikuti kursor
+  // tooltip nama objek mengikuti kursor (hanya saat hover)
   if (state.hover) {
     const h = hotspotsHere().find(x => x.id === state.hover);
     if (h) {
       const r = canvas.getBoundingClientRect();
       const sx = r.width / W, sy = r.height / H;
+      const mx = clamp(state.mouse.x * sx, 80, r.width - 80);
+      const my = Math.max(state.mouse.y * sy, 34);
       tip.style.display = 'block';
-      tip.style.left = ((h.x + h.w / 2) * sx) + 'px';
-      tip.style.top = (h.y * sy) + 'px';
+      tip.style.left = mx + 'px';
+      tip.style.top = my + 'px';
       tip.textContent = h.label();
     }
   } else tip.style.display = 'none';
@@ -1095,6 +1134,7 @@ function toGameCoords(e) {
 }
 canvas.addEventListener('mousemove', e => {
   const p = toGameCoords(e);
+  state.mouse = { x: p.x, y: p.y };
   const h = hotspotAt(p.x, p.y);
   state.hover = h ? h.id : null;
   canvas.style.cursor = h ? 'pointer' : 'default';
@@ -1138,7 +1178,7 @@ function useItemOn(item, hotspotId) {
 
 /* ---------------- Preset screenshot (?shot=...) ---------------- */
 function applyShot(shot) {
-  state.showAllLabels = true;
+  state.hintGlow = true; // sorot halus semua hotspot untuk screenshot (tanpa kotak/label)
   if (shot === 'cover') {
     state.scene = 'waiting';
     giveItem('ticket');
@@ -1164,6 +1204,7 @@ function applyShot(shot) {
     giveItem('ticket'); giveItem('key'); giveItem('letter');
     state.flags.suitcaseOpen = true; state.flags.leverBoxOpen = true;
     state.flags.signalGreen = true; state.flags.trainArrived = true;
+    state.trainT = 1;
     state.levers = [3, 1, 2];
     renderInventory();
     $('finale-text').textContent = t('finaleText');
