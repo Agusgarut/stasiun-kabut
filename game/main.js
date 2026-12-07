@@ -31,7 +31,7 @@ function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(
 const T = {
   id: {
     title: 'STASIUN KABUT', subtitle: 'Kereta Terakhir · 23:45',
-    journal: '📖 Catatan', hint: '💡 Tunjukkan Petunjuk', soundOn: '🔊 Suara: Nyala', soundOff: '🔇 Suara: Mati',
+    journal: '📖 Catatan', hint: '💡 Petunjuk', soundOn: '🔊 Nyala', soundOff: '🔇 Mati',
     bag: 'Tas', invHint: 'Klik item lalu klik tempat untuk memakai · Klik kanan item untuk memeriksa',
     next: '▼ klik untuk lanjut', close: 'Tutup',
     scene_waiting: 'Ruang Tunggu — Stasiun Halimun', scene_platform: 'Peron — Rel ke Kabut', scene_office: 'Ruang Kepala Stasiun',
@@ -64,7 +64,7 @@ const T = {
   },
   en: {
     title: 'MIST STATION', subtitle: 'The Last Train · 23:45',
-    journal: '📖 Journal', hint: '💡 Show Hints', soundOn: '🔊 Sound: On', soundOff: '🔇 Sound: Off',
+    journal: '📖 Journal', hint: '💡 Hints', soundOn: '🔊 On', soundOff: '🔇 Off',
     bag: 'Bag', invHint: 'Click an item, then click a place to use it · Right-click an item to inspect it',
     next: '▼ click to continue', close: 'Close',
     scene_waiting: 'Waiting Room — Halimun Station', scene_platform: 'Platform — Rails into the Fog', scene_office: 'Station Master’s Office',
@@ -172,6 +172,8 @@ const sfx = {
 /* ---------------- Dialog & Jurnal ---------------- */
 function say(speaker, text) {
   state.dialogQueue.push({ speaker, text });
+  // narasi baru selalu membuka dialog yang sedang diciutkan — pemain harus membacanya
+  $('dialog').classList.remove('collapsed'); $('dialog-min').textContent = '▾';
   if (!state.dialogOpen) nextDialog();
 }
 function nextDialog() {
@@ -183,9 +185,24 @@ function nextDialog() {
   $('dialog-text').textContent = d.text;
   $('dialog-next').textContent = t('next');
   box.classList.remove('hidden');
+  box.classList.remove('collapsed'); $('dialog-min').textContent = '▾';
   sfx.paper();
 }
 $('dialog').addEventListener('click', () => { sfx.click(); nextDialog(); });
+// tombol ciutkan narasi (portrait): ciutkan jadi strip tipis; baris narasi baru membukanya lagi
+$('dialog-min').addEventListener('click', (e) => {
+  e.stopPropagation(); sfx.click();
+  const box = $('dialog');
+  box.classList.toggle('collapsed');
+  $('dialog-min').textContent = box.classList.contains('collapsed') ? '▸' : '▾';
+});
+// tombol layar penuh di dalam stage — selalu terlihat, juga di portrait HP
+$('btn-full').addEventListener('click', () => {
+  sfx.click();
+  const el = $('stage');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (el.requestFullscreen) el.requestFullscreen();
+});
 
 function addJournal(title, text) {
   if (state.journal.some(j => j.title === title)) return;
@@ -836,7 +853,8 @@ function drawWaiting(dt) {
   ctx.fillStyle = '#2c2114'; rr(90, 190, 170, 220, 8); ctx.fill();
   ctx.fillStyle = '#4a3a22'; rr(104, 204, 142, 90, 4); ctx.fill();
   ctx.fillStyle = 'rgba(200,210,240,0.25)'; rr(104, 204, 142, 90, 4); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3; rr(90, 190, 170, 220, 8); ctx.stroke();
+  // loket: bingkai kayu gelap — garis emas di sini terbaca sebagai kotak hotspot, dilarang
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 3; rr(90, 190, 170, 220, 8); ctx.stroke();
   ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 16px Georgia'; ctx.fillText('LOKET', 175, 330);
   ctx.fillStyle = '#c9a24a'; ctx.font = '13px Georgia'; ctx.fillText('TERKUNCI', 175, 352);
   ctx.fillStyle = '#8a6d3b'; ctx.fillRect(160, 372, 30, 14);
@@ -894,7 +912,8 @@ function drawWaiting(dt) {
 }
 function drawNavDoor(x, y, arrow, label) {
   ctx.fillStyle = 'rgba(20,20,44,0.85)'; rr(x, y, 110, 120, 10); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(x, y, 110, 120, 10); ctx.stroke();
+  // pintu navigasi: bingkai kayu gelap — tanpa garis emas (kotak highlight dilarang)
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2; rr(x, y, 110, 120, 10); ctx.stroke();
   ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 34px Georgia'; ctx.textAlign = 'center';
   ctx.fillText(arrow, x + 55, y + 58);
   ctx.font = 'bold 13px Georgia'; ctx.fillText(label, x + 55, y + 92);
@@ -1008,7 +1027,8 @@ function drawPlatform(dt) {
   // kotak tuas (tanpa teks status — statusnya lewat kotak dialog)
   ctx.fillStyle = state.flags.leverBoxOpen ? '#4a3a1c' : '#2c2114';
   rr(500, 430, 250, 60, 8); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(500, 430, 250, 60, 8); ctx.stroke();
+  // kotak tuas: bingkai kayu gelap — tanpa garis emas (kotak highlight dilarang)
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2; rr(500, 430, 250, 60, 8); ctx.stroke();
   // bangku peron + gerobak
   drawBench(900, 300, 170);
   ctx.fillStyle = '#4a3a22'; rr(880, 430, 190, 60, 8); ctx.fill();
@@ -1035,7 +1055,8 @@ function drawOffice(dt) {
   ctx.font = '11px Georgia'; ctx.fillText('Jalur Priangan', 900, 140);
   // lemari arsip
   ctx.fillStyle = '#3a2c1a'; rr(150, 180, 140, 280, 6); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(150, 180, 140, 280, 6); ctx.stroke();
+  // lemari arsip: bingkai kayu gelap — tanpa garis emas (kotak highlight dilarang)
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2; rr(150, 180, 140, 280, 6); ctx.stroke();
   for (let i = 0; i < 3; i++) { line(150, 260 + i * 70, 290, 260 + i * 70); ctx.stroke(); }
   ctx.fillStyle = '#ffd98a'; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
   ctx.fillText('ARSIP 1928–2026', 220, 200);
@@ -1053,7 +1074,8 @@ function drawOffice(dt) {
   // laci (tersembunyi)
   ctx.fillStyle = state.flags.drawerOpen ? '#2c2114' : '#5a3d22';
   rr(560, 446, 110, 50, 4); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(560, 446, 110, 50, 4); ctx.stroke();
+  // laci: bingkai kayu gelap — tanpa garis emas (kotak highlight dilarang)
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2; rr(560, 446, 110, 50, 4); ctx.stroke();
   ctx.fillStyle = '#ffd98a'; ell(615, 471, 5, 5); ctx.fill();
   if (state.flags.drawerOpen) {
     // kertas meluncur ke atas dari dalam laci + memudar masuk
@@ -1069,7 +1091,8 @@ function drawOffice(dt) {
   lanternGlow(590, 360, 120, 0.35);
   // mesin telegraf di atas meja
   ctx.fillStyle = '#1c1c24'; rr(480, 300, 220, 120, 8); ctx.fill();
-  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2; rr(480, 300, 220, 120, 8); ctx.stroke();
+  // mesin telegraf: bingkai kayu gelap — tanpa garis emas (kotak highlight dilarang)
+  ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 2; rr(480, 300, 220, 120, 8); ctx.stroke();
   ctx.fillStyle = '#f2e8d5'; rr(500, 316, 180, 52, 3); ctx.fill();
   ctx.fillStyle = '#1c1c34'; ctx.font = 'bold 13px Georgia'; ctx.textAlign = 'center';
   ctx.fillText(state.flags.telegraphRead ? 'TIGA · SATU · DUA' : '— · — · —', 590, 338);

@@ -55,6 +55,16 @@ button.selected { background: #8a6d3b; color: #fff; box-shadow: 0 0 12px #ffcf6e
 #dialog-speaker { color: #ffd98a; font-weight: bold; font-size: 15px; letter-spacing: 1px; margin-bottom: 5px; }
 #dialog-text { font-size: 17px; line-height: 1.5; min-height: 48px; }
 #dialog-next { text-align: right; font-size: 12px; color: #9aa7d0; font-style: italic; }
+/* Tombol ciutkan narasi di pojok dialog — portrait: narasi bisa diciutkan jadi strip tipis */
+#dialog-min {
+  position: absolute; top: 8px; right: 10px; z-index: 7;
+  padding: 2px 10px; font-size: 14px; line-height: 1.5;
+  background: rgba(28,28,58,.92); border: 1px solid #8a6d3b; border-radius: 5px;
+  color: #ffe9b8; cursor: pointer; min-height: 0;
+}
+#dialog.collapsed { padding: 8px 44px 8px 14px; }
+#dialog.collapsed #dialog-text, #dialog.collapsed #dialog-next { display: none; }
+#dialog.collapsed #dialog-speaker { margin-bottom: 0; }
 
 #inventory {
   position: absolute; left: 0; right: 0; bottom: 0; height: 104px;
@@ -117,9 +127,23 @@ button.selected { background: #8a6d3b; color: #fff; box-shadow: 0 0 12px #ffcf6e
 @keyframes pulse { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
 
 @media (max-width: 700px) {
-  #title { font-size: 14px; }
-  #dialog-text { font-size: 14px; }
-  .inv-slot { width: 60px; height: 60px; }
+  /* Portrait HP: topbar satu baris saja — judul disembunyikan, tombol ringkas 40px */
+  #title { display: none; }
+  #topbar { padding: 8px 10px; }
+  #topbtns { gap: 6px; flex-wrap: nowrap; }
+  #topbtns button { min-height: 40px; padding: 6px 9px; font-size: 12px; }
+  #scene-label { top: 58px; font-size: 13px; }
+  /* Dialog menempel di bawah stage portrait (bottom:0) — di atas inventaris,
+     bukan melayang menabrak topbar: stage portrait hanya ~219px, dialog
+     bottom:96px akan menutupi tombol atas. Saat dialog tampil, inventaris
+     memang tertutup sementara; begitu narasi habis, dialog hilang. */
+  #dialog { bottom: 0; left: 0; right: 0; border-radius: 12px 12px 0 0; padding: 10px 14px 8px; }
+  #dialog-text { font-size: 14px; min-height: 0; }
+  #dialog-speaker { font-size: 13px; }
+  #dialog-next { font-size: 11px; }
+  #inventory { height: 84px; padding: 8px 10px; }
+  .inv-slot { width: 56px; height: 56px; }
+  #inv-label { display: none; }
   #inv-hint { display: none; }
 }
 
